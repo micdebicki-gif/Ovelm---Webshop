@@ -4,14 +4,26 @@
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-obsidian: #050505;
+  --color-obsidian-surface: #0D0D12;
+  --color-obsidian-elevated: #14141D;
+  --color-glow: #3A0CA3;
+  --color-glow-bright: #5B21B6;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #F7F7F5;
-    color: #18181B;
+    background-color: #050505;
+    color: #F4F4F6;
     scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #050505;
+    color: #F4F4F6;
+    overflow-x: hidden;
   }
 
   h1, h2, h3, h4 {
@@ -21,6 +33,16 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.obsidian-gradient-surface {
+  background: linear-gradient(160deg, rgba(58, 12, 163, 0.24) 0%, rgba(13, 13, 18, 0.96) 55%, #050505 100%);
+}
+
+.obsidian-hero-glow {
+  background:
+    radial-gradient(60% 55% at 72% 28%, rgba(58, 12, 163, 0.48) 0%, rgba(58, 12, 163, 0.14) 45%, rgba(5, 5, 5, 0) 100%),
+    radial-gradient(45% 45% at 15% 80%, rgba(58, 12, 163, 0.22) 0%, rgba(5, 5, 5, 0) 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {

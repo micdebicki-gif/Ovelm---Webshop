@@ -1,9 +1,9 @@
 import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { FREE_SHIPPING_THRESHOLD, SHIPPING_OPTIONS } from '../data/products';
+import { SHIPPING_OPTIONS } from '../data/products';
 import { formatPricePLN } from '../services/catalogService';
-import { CartItem, Product, ShippingMethod, ShippingOption } from '../types/shop';
-import { ProductImage } from './ProductImage';
+import { CartItem, DeliveryTierId, Product, ShippingOption } from '../types/shop';
+import { DigitalArtwork } from './DigitalArtwork';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -32,9 +32,9 @@ export function CartDrawer({
   onSelectProduct,
   onConfirmSimulation,
 }: CartDrawerProps) {
-  const [selectedShipping, setSelectedShipping] = useState<ShippingMethod>('paczkomat');
-  const [customerName, setCustomerName] = useState('Anna Nowak');
-  const [customerEmail, setCustomerEmail] = useState('anna.nowak@przyklad.pl');
+  const [selectedShipping, setSelectedShipping] = useState<DeliveryTierId>('instant');
+  const [customerName, setCustomerName] = useState('Michał Dębicki');
+  const [customerEmail, setCustomerEmail] = useState('kontakt@przyklad.pl');
   const [note, setNote] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -54,22 +54,15 @@ export function CartDrawer({
   const subtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
   const shippingOption =
     SHIPPING_OPTIONS.find((opt) => opt.id === selectedShipping) ?? SHIPPING_OPTIONS[0];
-  const qualifiesForFreeShipping = subtotal >= FREE_SHIPPING_THRESHOLD;
-  const effectiveShippingCost =
-    items.length === 0
-      ? 0
-      : shippingOption.cost === 0 || qualifiesForFreeShipping
-        ? 0
-        : shippingOption.cost;
+  const effectiveShippingCost = items.length === 0 ? 0 : shippingOption.cost;
   const total = subtotal + effectiveShippingCost;
-  const missingForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (items.length === 0) return;
 
     if (!customerName.trim() || !customerEmail.trim() || !customerEmail.includes('@')) {
-      setFormError('Podaj poprawne imię i adres e-mail do podsumowania symulacji.');
+      setFormError('Podaj poprawne imię i adres e-mail do potwierdzenia symulacji.');
       return;
     }
 
@@ -91,19 +84,19 @@ export function CartDrawer({
       aria-labelledby="cart-drawer-title"
     >
       <div
-        className="fixed inset-0 bg-zinc-950/40 backdrop-blur-[1px] transition-opacity"
+        className="fixed inset-0 bg-black/70 backdrop-blur-xs transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      <aside className="relative z-10 w-full max-w-md bg-white h-full flex flex-col shadow-2xl border-l border-zinc-200">
+      <aside className="relative z-10 w-full max-w-md bg-[#0B0B10] h-full flex flex-col shadow-2xl border-l border-white/10">
         {/* Drawer Header */}
-        <div className="px-6 py-4 border-b border-zinc-200 flex items-center justify-between gap-4">
+        <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <h2 id="cart-drawer-title" className="text-lg font-semibold text-zinc-900">
+            <h2 id="cart-drawer-title" className="text-lg font-semibold text-white">
               Koszyk
             </h2>
-            <span className="text-xs text-zinc-500 tabular-nums font-mono">
+            <span className="text-xs text-zinc-400 tabular-nums font-mono">
               ({items.reduce((acc, i) => acc + i.quantity, 0)} szt.)
             </span>
           </div>
@@ -112,7 +105,7 @@ export function CartDrawer({
               <button
                 type="button"
                 onClick={onClearCart}
-                className="text-xs font-medium text-zinc-500 hover:text-zinc-900 px-2 py-1 transition-colors whitespace-nowrap"
+                className="text-xs font-medium text-zinc-400 hover:text-white px-2 py-1 transition-colors whitespace-nowrap"
               >
                 Wyczyść
               </button>
@@ -121,7 +114,7 @@ export function CartDrawer({
               type="button"
               onClick={onClose}
               aria-label="Zamknij koszyk"
-              className="p-2 text-zinc-500 hover:text-zinc-900 rounded-lg hover:bg-zinc-100 transition-colors"
+              className="p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors"
             >
               <X className="w-5 h-5" aria-hidden="true" />
             </button>
@@ -131,19 +124,19 @@ export function CartDrawer({
         {/* Drawer Body */}
         {items.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-4">
-            <div className="w-12 h-12 rounded-full bg-zinc-100 flex items-center justify-center text-zinc-400">
+            <div className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-violet-300">
               <ShoppingBag className="w-6 h-6" aria-hidden="true" />
             </div>
             <div className="space-y-1">
-              <p className="text-base font-medium text-zinc-900">Twój koszyk jest pusty</p>
-              <p className="text-sm text-zinc-500">
-                Dodaj wybrany produkt z katalogu, aby przetestować koszyk i symulację zakupu.
+              <p className="text-base font-medium text-white">Twój koszyk jest pusty</p>
+              <p className="text-sm text-zinc-400">
+                Dodaj szablon Notion, system Second Brain lub agenta AI, aby przetestować zakup.
               </p>
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 text-sm font-medium text-white bg-zinc-900 rounded-lg hover:bg-zinc-800 transition-colors"
+              className="px-4 py-2.5 text-sm font-medium text-white bg-[#3A0CA3] hover:bg-[#4C1D95] rounded-lg transition-colors"
             >
               Wróć do katalogu
             </button>
@@ -151,25 +144,8 @@ export function CartDrawer({
         ) : (
           <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0">
             <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
-              {/* Free shipping note */}
-              <div className="p-3 rounded-lg bg-zinc-50 border border-zinc-200/80 text-xs text-zinc-600">
-                {qualifiesForFreeShipping ? (
-                  <span className="font-medium text-emerald-800">
-                    Kwalifikujesz się do darmowej dostawy w symulacji.
-                  </span>
-                ) : (
-                  <span>
-                    Brakuje{' '}
-                    <strong className="font-mono tabular-nums text-zinc-900">
-                      {formatPricePLN(missingForFreeShipping)}
-                    </strong>{' '}
-                    do darmowej dostawy kurierem lub do Paczkomatu.
-                  </span>
-                )}
-              </div>
-
               {/* Cart Items */}
-              <ul className="divide-y divide-zinc-200/80">
+              <ul className="divide-y divide-white/10">
                 {items.map(({ product, quantity }) => (
                   <li key={product.id} className="py-4 first:pt-0 flex gap-4">
                     <button
@@ -178,9 +154,9 @@ export function CartDrawer({
                         onSelectProduct(product);
                         onClose();
                       }}
-                      className="w-24 aspect-[4/3] bg-[#EFEEEC] rounded-lg overflow-hidden shrink-0 border border-zinc-200/70"
+                      className="w-24 aspect-[4/3] rounded-lg overflow-hidden shrink-0 border border-white/10"
                     >
-                      <ProductImage src={product.image} alt={product.name} />
+                      <DigitalArtwork variant={product.artworkVariant} title={product.name} />
                     </button>
 
                     <div className="flex-1 min-w-0 flex flex-col justify-between gap-2">
@@ -192,12 +168,12 @@ export function CartDrawer({
                               onSelectProduct(product);
                               onClose();
                             }}
-                            className="text-sm font-semibold text-zinc-900 hover:text-blue-800 text-left line-clamp-1"
+                            className="text-sm font-semibold text-white hover:text-violet-300 text-left line-clamp-1"
                           >
                             {product.name}
                           </button>
-                          <p className="text-xs text-zinc-500 tabular-nums font-mono mt-0.5">
-                            {formatPricePLN(product.price)} / szt.
+                          <p className="text-xs text-zinc-400 tabular-nums font-mono mt-0.5">
+                            {formatPricePLN(product.price)} / licencja
                           </p>
                         </div>
 
@@ -205,23 +181,23 @@ export function CartDrawer({
                           type="button"
                           onClick={() => onRemoveItem(product.id)}
                           aria-label={`Usuń ${product.name} z koszyka`}
-                          className="p-1.5 text-zinc-400 hover:text-red-700 hover:bg-red-50 rounded-md transition-colors shrink-0"
+                          className="p-1.5 text-zinc-500 hover:text-red-400 hover:bg-red-500/10 rounded-md transition-colors shrink-0"
                         >
                           <Trash2 className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </div>
 
                       <div className="flex items-center justify-between gap-2">
-                        <div className="inline-flex items-center border border-zinc-200 rounded-md bg-zinc-50">
+                        <div className="inline-flex items-center border border-white/15 rounded-md bg-[#050505]">
                           <button
                             type="button"
                             onClick={() => onUpdateQuantity(product.id, quantity - 1)}
                             aria-label={`Zmniejsz ilość produktu ${product.name}`}
-                            className="p-1.5 text-zinc-700 hover:text-zinc-900 transition-colors"
+                            className="p-1.5 text-zinc-300 hover:text-white transition-colors"
                           >
                             <Minus className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
-                          <span className="w-8 text-center text-xs font-medium tabular-nums font-mono text-zinc-900">
+                          <span className="w-8 text-center text-xs font-medium tabular-nums font-mono text-white">
                             {quantity}
                           </span>
                           <button
@@ -229,13 +205,13 @@ export function CartDrawer({
                             onClick={() => onUpdateQuantity(product.id, quantity + 1)}
                             disabled={quantity >= product.stockCount}
                             aria-label={`Zwiększ ilość produktu ${product.name}`}
-                            className="p-1.5 text-zinc-700 hover:text-zinc-900 disabled:opacity-40 transition-colors"
+                            className="p-1.5 text-zinc-300 hover:text-white disabled:opacity-40 transition-colors"
                           >
                             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
                         </div>
 
-                        <span className="text-sm font-semibold text-zinc-900 tabular-nums font-mono">
+                        <span className="text-sm font-semibold text-white tabular-nums font-mono">
                           {formatPricePLN(product.price * quantity)}
                         </span>
                       </div>
@@ -244,23 +220,21 @@ export function CartDrawer({
                 ))}
               </ul>
 
-              {/* Shipping Method */}
-              <div className="pt-4 border-t border-zinc-200 space-y-3">
-                <h3 className="text-xs uppercase tracking-wider font-medium text-zinc-500">
-                  Sposób dostawy (symulacja)
+              {/* Delivery Tier */}
+              <div className="pt-4 border-t border-white/10 space-y-3">
+                <h3 className="text-xs uppercase tracking-wider font-medium text-zinc-400">
+                  Forma dostępu cyfrowego
                 </h3>
                 <div className="space-y-2">
                   {SHIPPING_OPTIONS.map((option) => {
                     const isSelected = selectedShipping === option.id;
-                    const displayCost =
-                      option.cost === 0 || qualifiesForFreeShipping ? 0 : option.cost;
                     return (
                       <label
                         key={option.id}
                         className={`flex items-center justify-between gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
                           isSelected
-                            ? 'border-zinc-900 bg-zinc-50'
-                            : 'border-zinc-200 hover:border-zinc-300'
+                            ? 'border-[#5B21B6] bg-[#3A0CA3]/20'
+                            : 'border-white/10 hover:border-white/25'
                         }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
@@ -270,17 +244,17 @@ export function CartDrawer({
                             value={option.id}
                             checked={isSelected}
                             onChange={() => setSelectedShipping(option.id)}
-                            className="accent-zinc-900"
+                            className="accent-violet-500"
                           />
                           <div className="min-w-0">
-                            <p className="text-sm font-medium text-zinc-900 truncate">
+                            <p className="text-sm font-medium text-white truncate">
                               {option.label}
                             </p>
-                            <p className="text-xs text-zinc-500">{option.eta}</p>
+                            <p className="text-xs text-zinc-400">{option.eta}</p>
                           </div>
                         </div>
-                        <span className="text-xs font-semibold tabular-nums font-mono text-zinc-900 shrink-0">
-                          {formatPricePLN(displayCost)}
+                        <span className="text-xs font-semibold tabular-nums font-mono text-white shrink-0">
+                          {formatPricePLN(option.cost)}
                         </span>
                       </label>
                     );
@@ -288,14 +262,14 @@ export function CartDrawer({
                 </div>
               </div>
 
-              {/* Simulation Buyer Details */}
-              <div className="pt-4 border-t border-zinc-200 space-y-3">
-                <h3 className="text-xs uppercase tracking-wider font-medium text-zinc-500">
-                  Dane do potwierdzenia symulacji
+              {/* Buyer Details */}
+              <div className="pt-4 border-t border-white/10 space-y-3">
+                <h3 className="text-xs uppercase tracking-wider font-medium text-zinc-400">
+                  Dane do symulacji dostępu
                 </h3>
                 <div className="space-y-2.5">
                   <div>
-                    <label htmlFor="sim-name" className="block text-xs font-medium text-zinc-700 mb-1">
+                    <label htmlFor="sim-name" className="block text-xs font-medium text-zinc-300 mb-1">
                       Imię i nazwisko
                     </label>
                     <input
@@ -304,11 +278,11 @@ export function CartDrawer({
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
                       required
-                      className="w-full px-3 py-2 text-sm border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+                      className="w-full px-3 py-2 text-sm bg-[#050505] border border-white/15 rounded-lg text-white focus:outline-none focus:border-violet-500"
                     />
                   </div>
                   <div>
-                    <label htmlFor="sim-email" className="block text-xs font-medium text-zinc-700 mb-1">
+                    <label htmlFor="sim-email" className="block text-xs font-medium text-zinc-300 mb-1">
                       Adres e-mail
                     </label>
                     <input
@@ -317,11 +291,11 @@ export function CartDrawer({
                       value={customerEmail}
                       onChange={(e) => setCustomerEmail(e.target.value)}
                       required
-                      className="w-full px-3 py-2 text-sm border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+                      className="w-full px-3 py-2 text-sm bg-[#050505] border border-white/15 rounded-lg text-white focus:outline-none focus:border-violet-500"
                     />
                   </div>
                   <div>
-                    <label htmlFor="sim-note" className="block text-xs font-medium text-zinc-700 mb-1">
+                    <label htmlFor="sim-note" className="block text-xs font-medium text-zinc-300 mb-1">
                       Uwagi (opcjonalnie)
                     </label>
                     <input
@@ -329,13 +303,13 @@ export function CartDrawer({
                       type="text"
                       value={note}
                       onChange={(e) => setNote(e.target.value)}
-                      placeholder="Np. kod do domofonu lub preferowana godzina"
-                      className="w-full px-3 py-2 text-sm border border-zinc-200 rounded-lg placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900"
+                      placeholder="Np. preferowany termin sesji wdrożeniowej"
+                      className="w-full px-3 py-2 text-sm bg-[#050505] border border-white/15 rounded-lg text-white placeholder:text-zinc-500 focus:outline-none focus:border-violet-500"
                     />
                   </div>
                 </div>
                 {formError && (
-                  <p className="text-xs text-red-700 font-medium" role="alert">
+                  <p className="text-xs text-red-400 font-medium" role="alert">
                     {formError}
                   </p>
                 )}
@@ -343,19 +317,19 @@ export function CartDrawer({
             </div>
 
             {/* Summary Footer */}
-            <div className="px-6 py-5 border-t border-zinc-200 bg-zinc-50/80 space-y-4">
+            <div className="px-6 py-5 border-t border-white/10 bg-[#050505] space-y-4">
               <div className="space-y-1.5 text-sm">
-                <div className="flex items-center justify-between text-zinc-600">
-                  <span>Wartość produktów</span>
+                <div className="flex items-center justify-between text-zinc-400">
+                  <span>Wartość licencji</span>
                   <span className="tabular-nums font-mono">{formatPricePLN(subtotal)}</span>
                 </div>
-                <div className="flex items-center justify-between text-zinc-600">
-                  <span>Dostawa ({shippingOption.label})</span>
+                <div className="flex items-center justify-between text-zinc-400">
+                  <span>Dostęp / wdrożenie</span>
                   <span className="tabular-nums font-mono">
                     {formatPricePLN(effectiveShippingCost)}
                   </span>
                 </div>
-                <div className="pt-2 border-t border-zinc-200 flex items-center justify-between text-base font-semibold text-zinc-900">
+                <div className="pt-2 border-t border-white/10 flex items-center justify-between text-base font-semibold text-white">
                   <span>Suma</span>
                   <span className="tabular-nums font-mono">{formatPricePLN(total)}</span>
                 </div>
@@ -363,7 +337,7 @@ export function CartDrawer({
 
               <button
                 type="submit"
-                className="w-full py-3 px-4 text-sm font-medium text-white bg-zinc-900 hover:bg-zinc-800 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
+                className="w-full py-3 px-4 text-sm font-medium text-white bg-[#3A0CA3] hover:bg-[#4C1D95] rounded-lg shadow-[0_0_24px_rgba(58,12,163,0.45)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
               >
                 Potwierdź symulację zakupu
               </button>

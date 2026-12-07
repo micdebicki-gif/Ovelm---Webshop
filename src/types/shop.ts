@@ -1,4 +1,18 @@
-export type ProductCategory = 'Biurko' | 'Stół' | 'Wnętrze';
+export type ProductCategory = 'Notion' | 'Second Brain' | 'Agenci AI';
+
+export type ArtworkVariant =
+  | 'notion-kit'
+  | 'second-brain'
+  | 'agent-research'
+  | 'notion-studio'
+  | 'zettelkasten'
+  | 'agent-suite';
+
+export interface ProductModuleLayer {
+  title: string;
+  summary: string;
+  items: string[];
+}
 
 export interface Product {
   id: string;
@@ -9,13 +23,15 @@ export interface Product {
   currency: 'PLN';
   shortDescription: string;
   description: string;
-  image: string;
-  material: string;
-  dimensions: string;
-  origin: string;
+  artworkVariant: ArtworkVariant;
+  format: string;
+  compatibility: string;
+  updates: string;
   inStock: boolean;
   stockCount: number;
   sku: string;
+  questTag: string;
+  layers: ProductModuleLayer[];
 }
 
 export interface CartItem {
@@ -23,10 +39,10 @@ export interface CartItem {
   quantity: number;
 }
 
-export type ShippingMethod = 'paczkomat' | 'kurier' | 'odbior';
+export type DeliveryTierId = 'instant' | 'onboarding';
 
 export interface ShippingOption {
-  id: ShippingMethod;
+  id: DeliveryTierId;
   label: string;
   eta: string;
   cost: number;
@@ -34,6 +50,7 @@ export interface ShippingOption {
 
 export interface SimulationOrder {
   orderNumber: string;
+  licenseKey: string;
   createdAt: string;
   items: CartItem[];
   subtotal: number;

@@ -7,7 +7,7 @@ export interface CatalogQueryParams {
 }
 
 /**
- * Osobna funkcja do pobierania katalogu produktów.
+ * Wydzielona funkcja asynchroniczna do pobierania katalogu produktów cyfrowych.
  * Obecnie zwraca sześć przykładowych produktów zapisanych lokalnie w kodzie.
  *
  * Docelowe podłączenie do Supabase:
@@ -22,8 +22,7 @@ export interface CatalogQueryParams {
  *    return data as Product[];
  */
 export async function fetchCatalog(params?: CatalogQueryParams): Promise<Product[]> {
-  // Krótkie, kontrolowane opóźnienie symulujące asynchroniczne pobranie z bazy danych
-  await new Promise((resolve) => setTimeout(resolve, 120));
+  await new Promise((resolve) => setTimeout(resolve, 140));
 
   let items = [...INITIAL_PRODUCTS];
 

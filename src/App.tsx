@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CartDrawer } from './components/CartDrawer';
 import { CatalogView, SortOption } from './components/CatalogView';
 import { Footer } from './components/Footer';
+import { GeometricIntro } from './components/GeometricIntro';
 import { Header } from './components/Header';
 import { ProductDetailView } from './components/ProductDetailView';
 import { SimulationConfirmationView } from './components/SimulationConfirmationView';
@@ -22,12 +23,14 @@ import {
 type ActiveView = 'catalog' | 'detail' | 'confirmation';
 
 export default function App() {
+  const [showIntro, setShowIntro] = useState<boolean>(true);
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const [activeView, setActiveView] = useState<ActiveView>('catalog');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [exploredProductIds, setExploredProductIds] = useState<string[]>([]);
   const [confirmedOrder, setConfirmedOrder] = useState<SimulationOrder | null>(null);
 
   const [activeCategory, setActiveCategory] = useState<ProductCategory | 'Wszystkie'>('Wszystkie');
@@ -97,6 +100,7 @@ export default function App() {
   const handleSelectProduct = (product: Product) => {
     setSelectedProduct(product);
     setActiveView('detail');
+    setExploredProductIds((prev) => (prev.includes(product.id) ? prev : [...prev, product.id]));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -156,6 +160,7 @@ export default function App() {
     );
     const total = subtotal + payload.shippingCost;
     const randomCode = Math.floor(1000 + Math.random() * 9000);
+    const keySegment = Math.random().toString(36).substring(2, 6).toUpperCase();
     const now = new Date();
     const formattedDate = new Intl.DateTimeFormat('pl-PL', {
       dateStyle: 'medium',
@@ -164,6 +169,7 @@ export default function App() {
 
     const newOrder: SimulationOrder = {
       orderNumber: `SYM-${now.getFullYear()}-${randomCode}`,
+      licenseKey: `FRM-${now.getFullYear()}-${keySegment}-${randomCode}`,
       createdAt: formattedDate,
       items: cartItems.map((item) => ({ ...item })),
       subtotal,
@@ -194,7 +200,9 @@ export default function App() {
   }, [products, selectedProduct]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F7F5] text-zinc-900">
+    <div className="min-h-screen flex flex-col bg-[#050505] text-[#F4F4F6]">
+      {showIntro && <GeometricIntro onComplete={() => setShowIntro(false)} />}
+
       <Header
         cartCount={cartCount}
         activeCategory={activeCategory}
@@ -228,6 +236,8 @@ export default function App() {
             activeCategory={activeCategory}
             searchQuery={searchQuery}
             sortBy={sortBy}
+            exploredCount={exploredProductIds.length}
+            cartCount={cartCount}
             onCategoryChange={setActiveCategory}
             onSearchChange={setSearchQuery}
             onSortChange={setSortBy}
@@ -238,7 +248,7 @@ export default function App() {
         )}
       </main>
 
-      <Footer />
+      <Footer onReplayIntro={() => setShowIntro(true)} />
 
       <CartDrawer
         isOpen={isCartOpen}
