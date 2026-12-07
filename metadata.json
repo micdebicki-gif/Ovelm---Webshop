@@ -1,0 +1,6 @@
+{
+  "name": "Forma — Symulator sklepu",
+  "description": "Minimalistyczny symulator sklepu z katalogiem sześciu produktów, widokiem szczegółów, koszykiem oraz potwierdzeniem symulacji zakupu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
