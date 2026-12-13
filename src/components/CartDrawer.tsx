@@ -1,6 +1,5 @@
 import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { SHIPPING_OPTIONS } from '../data/products';
 import { formatPricePLN } from '../services/catalogService';
 import { CartItem, DeliveryTierId, Product, ShippingOption } from '../types/shop';
 import { DigitalArtwork } from './DigitalArtwork';
@@ -8,6 +7,7 @@ import { DigitalArtwork } from './DigitalArtwork';
 interface CartDrawerProps {
   isOpen: boolean;
   items: CartItem[];
+  shippingOptions: ShippingOption[];
   onClose: () => void;
   onUpdateQuantity: (productId: string, nextQuantity: number) => void;
   onRemoveItem: (productId: string) => void;
@@ -25,6 +25,7 @@ interface CartDrawerProps {
 export function CartDrawer({
   isOpen,
   items,
+  shippingOptions,
   onClose,
   onUpdateQuantity,
   onRemoveItem,
@@ -53,13 +54,18 @@ export function CartDrawer({
 
   const subtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
   const shippingOption =
-    SHIPPING_OPTIONS.find((opt) => opt.id === selectedShipping) ?? SHIPPING_OPTIONS[0];
-  const effectiveShippingCost = items.length === 0 ? 0 : shippingOption.cost;
+    shippingOptions.find((opt) => opt.id === selectedShipping) ?? shippingOptions[0];
+  const effectiveShippingCost = items.length === 0 ? 0 : (shippingOption?.cost ?? 0);
   const total = subtotal + effectiveShippingCost;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (items.length === 0) return;
+
+    if (!shippingOption) {
+      setFormError('Nie udało się wczytać wariantów dostawy. Odśwież stronę i spróbuj ponownie.');
+      return;
+    }
 
     if (!customerName.trim() || !customerEmail.trim() || !customerEmail.includes('@')) {
       setFormError('Podaj poprawne imię i adres e-mail do potwierdzenia symulacji.');
@@ -226,7 +232,7 @@ export function CartDrawer({
                   Forma dostępu cyfrowego
                 </h3>
                 <div className="space-y-2">
-                  {SHIPPING_OPTIONS.map((option) => {
+                  {shippingOptions.map((option) => {
                     const isSelected = selectedShipping === option.id;
                     return (
                       <label

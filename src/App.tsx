@@ -11,7 +11,7 @@ import { GeometricIntro } from './components/GeometricIntro';
 import { Header } from './components/Header';
 import { ProductDetailView } from './components/ProductDetailView';
 import { SimulationConfirmationView } from './components/SimulationConfirmationView';
-import { fetchCatalog } from './services/catalogService';
+import { fetchCatalog, fetchShippingOptions } from './services/catalogService';
 import {
   CartItem,
   Product,
@@ -25,6 +25,7 @@ type ActiveView = 'catalog' | 'detail' | 'confirmation';
 export default function App() {
   const [showIntro, setShowIntro] = useState<boolean>(true);
   const [products, setProducts] = useState<Product[]>([]);
+  const [shippingOptions, setShippingOptions] = useState<ShippingOption[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -44,8 +45,9 @@ export default function App() {
     setIsLoading(true);
     setErrorMessage(null);
     try {
-      const data = await fetchCatalog();
-      setProducts(data);
+      const [catalog, delivery] = await Promise.all([fetchCatalog(), fetchShippingOptions()]);
+      setProducts(catalog);
+      setShippingOptions(delivery);
     } catch (err) {
       setErrorMessage(
         err instanceof Error ? err.message : 'Wystąpił nieoczekiwany błąd podczas pobierania danych.'
@@ -253,6 +255,7 @@ export default function App() {
       <CartDrawer
         isOpen={isCartOpen}
         items={cartItems}
+        shippingOptions={shippingOptions}
         onClose={() => setIsCartOpen(false)}
         onUpdateQuantity={handleUpdateQuantity}
         onRemoveItem={handleRemoveItem}

@@ -11,7 +11,7 @@ export function Footer({ onReplayIntro }: FooterProps) {
         </p>
 
         <div className="flex flex-wrap items-center gap-4">
-          <span>Katalog przygotowany do integracji z Supabase</span>
+          <span>SYMULACJA · dane z Supabase · bez płatności</span>
           <button
             type="button"
             onClick={onReplayIntro}
