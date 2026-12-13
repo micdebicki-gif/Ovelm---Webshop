@@ -1,0 +1,7 @@
+﻿slug,nazwa,kategoria,opis,cena_grosze,aktywny
+brain-licencja,Brain - licencja,aplikacja,Przykladowy opis aplikacji Brain,9900,true
+ovelm-licencja,Ovelm - licencja,aplikacja,Przykladowy opis aplikacji Ovelm,14900,true
+kurs-brain,Kurs: obsluga Brain,kurs,Przykladowy kurs krok po kroku,19900,true
+kurs-ovelm,Kurs: obsluga Ovelm,kurs,Przykladowy kurs krok po kroku,19900,true
+szablon-notion-planer,Szablon Notion: planer,szablon,Przykladowy szablon planera,2900,true
+szablon-notion-tracker,Szablon Notion: tracker,szablon,Przykladowy szablon trackera,1000,true
