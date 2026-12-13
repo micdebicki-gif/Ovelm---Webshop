@@ -3,7 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { Session } from '@supabase/supabase-js';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AuthModal } from './components/AuthModal';
 import { CartDrawer } from './components/CartDrawer';
 import { CatalogView, SortOption } from './components/CatalogView';
 import { Footer } from './components/Footer';
@@ -11,6 +13,7 @@ import { GeometricIntro } from './components/GeometricIntro';
 import { Header } from './components/Header';
 import { ProductDetailView } from './components/ProductDetailView';
 import { SimulationConfirmationView } from './components/SimulationConfirmationView';
+import { signOut, watchSession } from './services/authService';
 import { fetchCatalog, fetchShippingOptions } from './services/catalogService';
 import {
   CartItem,
@@ -28,6 +31,9 @@ export default function App() {
   const [shippingOptions, setShippingOptions] = useState<ShippingOption[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const [session, setSession] = useState<Session | null>(null);
+  const [isAuthOpen, setIsAuthOpen] = useState<boolean>(false);
 
   const [activeView, setActiveView] = useState<ActiveView>('catalog');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -60,6 +66,16 @@ export default function App() {
   useEffect(() => {
     void loadCatalog();
   }, [loadCatalog]);
+
+  useEffect(() => watchSession(setSession), []);
+
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : 'Nie udało się wylogować.');
+    }
+  };
 
   const filteredAndSortedProducts = useMemo(() => {
     let result = [...products];
@@ -211,6 +227,9 @@ export default function App() {
         isCatalogActive={activeView === 'catalog'}
         onSelectCategory={handleSelectCategory}
         onOpenCart={() => setIsCartOpen(true)}
+        userEmail={session?.user.email ?? null}
+        onOpenAuth={() => setIsAuthOpen(true)}
+        onSignOut={handleSignOut}
       />
 
       <main className="flex-1">
@@ -251,6 +270,8 @@ export default function App() {
       </main>
 
       <Footer onReplayIntro={() => setShowIntro(true)} />
+
+      {isAuthOpen && <AuthModal onClose={() => setIsAuthOpen(false)} />}
 
       <CartDrawer
         isOpen={isCartOpen}

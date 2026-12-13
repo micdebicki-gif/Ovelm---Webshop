@@ -7,6 +7,9 @@ interface HeaderProps {
   isCatalogActive: boolean;
   onSelectCategory: (category: ProductCategory | 'Wszystkie') => void;
   onOpenCart: () => void;
+  userEmail: string | null;
+  onOpenAuth: () => void;
+  onSignOut: () => void;
 }
 
 const NAV_ITEMS: Array<{ label: string; category: ProductCategory | 'Wszystkie' }> = [
@@ -22,6 +25,9 @@ export function Header({
   isCatalogActive,
   onSelectCategory,
   onOpenCart,
+  userEmail,
+  onOpenAuth,
+  onSignOut,
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 bg-[#050505]/90 backdrop-blur-md border-b border-white/10">
@@ -33,6 +39,9 @@ export function Header({
           style={{ fontFamily: 'var(--font-display)' }}
         >
           Forma Digital
+          <span className="ml-2 align-middle text-[10px] font-mono tracking-widest text-amber-300 border border-amber-300/40 rounded px-1.5 py-0.5">
+            SYMULACJA
+          </span>
         </button>
 
         <nav
@@ -58,7 +67,29 @@ export function Header({
           })}
         </nav>
 
-        <div className="flex items-center shrink-0">
+        <div className="flex items-center gap-3 shrink-0">
+          {userEmail ? (
+            <>
+              <span className="hidden lg:inline max-w-[180px] truncate text-xs text-zinc-400" title={userEmail}>
+                {userEmail}
+              </span>
+              <button
+                type="button"
+                onClick={onSignOut}
+                className="text-sm font-medium text-zinc-400 hover:text-white whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 rounded-sm"
+              >
+                Wyloguj
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenAuth}
+              className="text-sm font-medium text-zinc-400 hover:text-white whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 rounded-sm"
+            >
+              Zaloguj
+            </button>
+          )}
           <button
             type="button"
             onClick={onOpenCart}
