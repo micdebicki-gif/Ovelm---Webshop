@@ -10,6 +10,7 @@ interface HeaderProps {
   userEmail: string | null;
   onOpenAuth: () => void;
   onSignOut: () => void;
+  onOpenOrders: () => void;
 }
 
 const NAV_ITEMS: Array<{ label: string; category: ProductCategory | 'Wszystkie' }> = [
@@ -28,6 +29,7 @@ export function Header({
   userEmail,
   onOpenAuth,
   onSignOut,
+  onOpenOrders,
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 bg-[#050505]/90 backdrop-blur-md border-b border-white/10">
@@ -73,6 +75,13 @@ export function Header({
               <span className="hidden lg:inline max-w-[180px] truncate text-xs text-zinc-400" title={userEmail}>
                 {userEmail}
               </span>
+              <button
+                type="button"
+                onClick={onOpenOrders}
+                className="text-sm font-medium text-zinc-400 hover:text-white whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 rounded-sm"
+              >
+                Zamówienia
+              </button>
               <button
                 type="button"
                 onClick={onSignOut}

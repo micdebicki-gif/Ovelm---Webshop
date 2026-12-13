@@ -11,10 +11,12 @@ import { CatalogView, SortOption } from './components/CatalogView';
 import { Footer } from './components/Footer';
 import { GeometricIntro } from './components/GeometricIntro';
 import { Header } from './components/Header';
+import { OrderHistoryView } from './components/OrderHistoryView';
 import { ProductDetailView } from './components/ProductDetailView';
 import { SimulationConfirmationView } from './components/SimulationConfirmationView';
 import { signOut, watchSession } from './services/authService';
 import { fetchCatalog, fetchShippingOptions } from './services/catalogService';
+import { MAX_QUANTITY_PER_ITEM, placeOrder } from './services/orderService';
 import {
   CartItem,
   Product,
@@ -23,7 +25,9 @@ import {
   SimulationOrder,
 } from './types/shop';
 
-type ActiveView = 'catalog' | 'detail' | 'confirmation';
+type ActiveView = 'catalog' | 'detail' | 'confirmation' | 'orders';
+
+const maxQuantity = (product: Product) => Math.min(product.stockCount, MAX_QUANTITY_PER_ITEM);
 
 export default function App() {
   const [showIntro, setShowIntro] = useState<boolean>(true);
@@ -68,6 +72,13 @@ export default function App() {
   }, [loadCatalog]);
 
   useEffect(() => watchSession(setSession), []);
+
+  // Po zmianie użytkownika nie pokazujemy potwierdzenia ani historii poprzedniej osoby.
+  const userId = session?.user.id ?? null;
+  useEffect(() => {
+    setConfirmedOrder(null);
+    setActiveView((view) => (view === 'confirmation' || view === 'orders' ? 'catalog' : view));
+  }, [userId]);
 
   const handleSignOut = async () => {
     try {
@@ -128,11 +139,11 @@ export default function App() {
       if (existing) {
         return prev.map((item) =>
           item.product.id === product.id
-            ? { ...item, quantity: Math.min(product.stockCount, item.quantity + quantity) }
+            ? { ...item, quantity: Math.min(maxQuantity(product), item.quantity + quantity) }
             : item
         );
       }
-      return [...prev, { product, quantity: Math.min(product.stockCount, quantity) }];
+      return [...prev, { product, quantity: Math.min(maxQuantity(product), quantity) }];
     });
   };
 
@@ -149,7 +160,7 @@ export default function App() {
     setCartItems((prev) =>
       prev.map((item) =>
         item.product.id === productId
-          ? { ...item, quantity: Math.min(item.product.stockCount, nextQuantity) }
+          ? { ...item, quantity: Math.min(maxQuantity(item.product), nextQuantity) }
           : item
       )
     );
@@ -163,43 +174,32 @@ export default function App() {
     setCartItems([]);
   };
 
-  const handleConfirmSimulation = (payload: {
+  /** Błąd z bazy leci wyżej do koszyka; koszyk czyścimy dopiero po udanym zapisie. */
+  const handleConfirmSimulation = async (payload: {
     customerName: string;
     customerEmail: string;
     shippingMethod: ShippingOption;
-    shippingCost: number;
     note?: string;
   }) => {
     if (cartItems.length === 0) return;
 
-    const subtotal = cartItems.reduce(
-      (sum, item) => sum + item.product.price * item.quantity,
-      0
-    );
-    const total = subtotal + payload.shippingCost;
-    const randomCode = Math.floor(1000 + Math.random() * 9000);
-    const keySegment = Math.random().toString(36).substring(2, 6).toUpperCase();
-    const now = new Date();
-    const formattedDate = new Intl.DateTimeFormat('pl-PL', {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    }).format(now);
+    const items = cartItems.map((item) => ({ ...item }));
+    const placed = await placeOrder({
+      items,
+      deliveryOptionId: payload.shippingMethod.id,
+      customerName: payload.customerName,
+      customerEmail: payload.customerEmail,
+      note: payload.note,
+    });
 
-    const newOrder: SimulationOrder = {
-      orderNumber: `SYM-${now.getFullYear()}-${randomCode}`,
-      licenseKey: `FRM-${now.getFullYear()}-${keySegment}-${randomCode}`,
-      createdAt: formattedDate,
-      items: cartItems.map((item) => ({ ...item })),
-      subtotal,
-      shippingCost: payload.shippingCost,
-      total,
+    setConfirmedOrder({
+      ...placed,
+      items,
       customerName: payload.customerName,
       customerEmail: payload.customerEmail,
       shippingMethod: payload.shippingMethod,
       note: payload.note,
-    };
-
-    setConfirmedOrder(newOrder);
+    });
     setCartItems([]);
     setIsCartOpen(false);
     setActiveView('confirmation');
@@ -230,10 +230,16 @@ export default function App() {
         userEmail={session?.user.email ?? null}
         onOpenAuth={() => setIsAuthOpen(true)}
         onSignOut={handleSignOut}
+        onOpenOrders={() => {
+          setActiveView('orders');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
       />
 
       <main className="flex-1">
-        {activeView === 'confirmation' && confirmedOrder ? (
+        {activeView === 'orders' && userId ? (
+          <OrderHistoryView key={userId} onReturnToCatalog={() => setActiveView('catalog')} />
+        ) : activeView === 'confirmation' && confirmedOrder ? (
           <SimulationConfirmationView
             order={confirmedOrder}
             onReturnToCatalog={handleReturnFromConfirmation}
@@ -274,6 +280,9 @@ export default function App() {
       {isAuthOpen && <AuthModal onClose={() => setIsAuthOpen(false)} />}
 
       <CartDrawer
+        key={userId ?? 'guest'}
+        userEmail={session?.user.email ?? null}
+        onRequireLogin={() => setIsAuthOpen(true)}
         isOpen={isCartOpen}
         items={cartItems}
         shippingOptions={shippingOptions}
