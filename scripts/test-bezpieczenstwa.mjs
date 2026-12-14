@@ -5,7 +5,7 @@
 // Test dodaje JEDNO symulowane zamówienie na koncie A.
 import { createClient } from '@supabase/supabase-js';
 import dotenv from 'dotenv';
-import { createInterface } from 'node:readline';
+import { clearLine, createInterface, cursorTo } from 'node:readline';
 import { Writable } from 'node:stream';
 
 dotenv.config({ quiet: true });
@@ -16,10 +16,17 @@ if (!url || !key?.startsWith('sb_publishable_')) {
   process.exit(1);
 }
 
-let muted = false;
+// Przy haśle zamiast znaków pokazujemy gwiazdki (żeby było widać, że klawiatura działa).
+let hiddenPrompt = null;
 const output = new Writable({
   write(chunk, _encoding, done) {
-    if (!muted) process.stdout.write(chunk);
+    if (hiddenPrompt === null) {
+      process.stdout.write(chunk);
+    } else {
+      cursorTo(process.stdout, 0);
+      clearLine(process.stdout, 0);
+      process.stdout.write(hiddenPrompt + '*'.repeat(rl.line.length));
+    }
     done();
   },
 });
@@ -29,10 +36,10 @@ function ask(question, hidden = false) {
   return new Promise((resolve) => {
     rl.question(question, (answer) => {
       if (hidden) process.stdout.write('\n');
-      muted = false;
+      hiddenPrompt = null;
       resolve(answer.trim());
     });
-    muted = hidden;
+    if (hidden) hiddenPrompt = question;
   });
 }
 
