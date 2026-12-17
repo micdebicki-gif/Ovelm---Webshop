@@ -59,6 +59,7 @@ Na czas testów można wyłączyć potwierdzanie e-maila: Authentication > Sign 
 ## Testy
 
 - Dwa konta i RLS: `node scripts/test-bezpieczenstwa.mjs` (w zwykłym PowerShellu; potrzebne dwa konta testowe).
+- To samo bez haseł: `Supabase/04_test_rls.sql` w SQL Editor.
 - Cofnięcie transakcji po błędzie w trakcie zapisu: `Supabase/03_test_transakcji.sql` w SQL Editor.
 
 ## Materiały z wcześniejszego etapu (ćwiczenie)

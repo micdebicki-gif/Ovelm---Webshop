@@ -92,8 +92,8 @@ try {
   const foreignItems = await b.client.from('order_items').select('*').eq('order_id', orderId);
   check('drugi użytkownik NIE odczyta pozycji zamówienia', !foreignItems.error && foreignItems.data.length === 0);
 
-  const tamper = await b.client.from('orders').update({ note: 'x' }).eq('id', orderId);
-  check('bezpośrednia zmiana zamówienia jest zablokowana', Boolean(tamper.error));
+  const tamper = await b.client.from('orders').update({ note: 'x' }).eq('id', orderId).select();
+  check('bezpośrednia zmiana zamówienia jest zablokowana', Boolean(tamper.error) || tamper.data.length === 0);
 
   const ordersBefore = await count(a.client, 'orders');
   const itemsBefore = await count(a.client, 'order_items');
