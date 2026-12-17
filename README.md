@@ -20,6 +20,13 @@ Nigdy nie wpisuj do `.env` ani do repozytorium klucza `sb_secret_` / `service_ro
 
 Sprawdzenie typów: `npm run lint`. Wersja produkcyjna: `npm run build`.
 
+## Publikacja
+
+Każde scalenie do `main` publikuje stronę na GitHub Pages (`.github/workflows/pages.yml`). Wymaga to:
+Pages ustawionego na źródło „GitHub Actions” oraz zmiennych repozytorium `VITE_SUPABASE_URL` i `VITE_SUPABASE_PUBLISHABLE_KEY`.
+
+Adres: https://micdebicki-gif.github.io/Ovelm---Webshop/
+
 ## Przygotowanie bazy (jednorazowo)
 
 W Supabase > SQL Editor uruchom kolejno:
