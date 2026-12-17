@@ -1,6 +1,7 @@
 import { ArrowLeft, Check, Layers, Minus, Plus, Zap } from 'lucide-react';
 import { useState } from 'react';
 import { formatPricePLN } from '../services/catalogService';
+import { MAX_QUANTITY_PER_ITEM } from '../services/orderService';
 import { Product } from '../types/shop';
 import { DigitalArtwork } from './DigitalArtwork';
 
@@ -30,7 +31,7 @@ export function ProductDetailView({
   };
 
   const handleIncrease = () => {
-    setQuantity((prev) => Math.min(product.stockCount, prev + 1));
+    setQuantity((prev) => Math.min(product.stockCount, MAX_QUANTITY_PER_ITEM, prev + 1));
   };
 
   const handleAdd = () => {
@@ -174,7 +175,7 @@ export function ProductDetailView({
                 <button
                   type="button"
                   onClick={handleIncrease}
-                  disabled={quantity >= product.stockCount}
+                  disabled={quantity >= Math.min(product.stockCount, MAX_QUANTITY_PER_ITEM)}
                   aria-label="Zwiększ ilość"
                   className="p-2.5 text-zinc-300 hover:text-white disabled:opacity-40 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 rounded-r-lg"
                 >

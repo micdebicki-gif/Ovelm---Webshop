@@ -19,7 +19,7 @@ export function SimulationConfirmationView({
         <div className="space-y-3 pb-6 border-b border-white/10">
           <div className="inline-flex items-center gap-2 text-emerald-400 text-sm font-medium">
             <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
-            <span>Potwierdzenie symulacji zamówienia cyfrowego</span>
+            <span>SYMULACJA — potwierdzenie zamówienia cyfrowego</span>
           </div>
 
           <h1

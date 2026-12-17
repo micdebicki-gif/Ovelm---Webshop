@@ -1,42 +1,48 @@
 import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { SHIPPING_OPTIONS } from '../data/products';
 import { formatPricePLN } from '../services/catalogService';
+import { MAX_QUANTITY_PER_ITEM } from '../services/orderService';
 import { CartItem, DeliveryTierId, Product, ShippingOption } from '../types/shop';
 import { DigitalArtwork } from './DigitalArtwork';
 
 interface CartDrawerProps {
   isOpen: boolean;
   items: CartItem[];
+  shippingOptions: ShippingOption[];
   onClose: () => void;
   onUpdateQuantity: (productId: string, nextQuantity: number) => void;
   onRemoveItem: (productId: string) => void;
   onClearCart: () => void;
   onSelectProduct: (product: Product) => void;
+  userEmail: string | null;
+  onRequireLogin: () => void;
   onConfirmSimulation: (payload: {
     customerName: string;
     customerEmail: string;
     shippingMethod: ShippingOption;
-    shippingCost: number;
     note?: string;
-  }) => void;
+  }) => Promise<void>;
 }
 
 export function CartDrawer({
   isOpen,
   items,
+  shippingOptions,
   onClose,
   onUpdateQuantity,
   onRemoveItem,
   onClearCart,
   onSelectProduct,
+  userEmail,
+  onRequireLogin,
   onConfirmSimulation,
 }: CartDrawerProps) {
   const [selectedShipping, setSelectedShipping] = useState<DeliveryTierId>('instant');
-  const [customerName, setCustomerName] = useState('Michał Dębicki');
-  const [customerEmail, setCustomerEmail] = useState('kontakt@przyklad.pl');
+  const [customerName, setCustomerName] = useState('');
+  const [customerEmail, setCustomerEmail] = useState(userEmail ?? '');
   const [note, setNote] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -53,13 +59,23 @@ export function CartDrawer({
 
   const subtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
   const shippingOption =
-    SHIPPING_OPTIONS.find((opt) => opt.id === selectedShipping) ?? SHIPPING_OPTIONS[0];
-  const effectiveShippingCost = items.length === 0 ? 0 : shippingOption.cost;
+    shippingOptions.find((opt) => opt.id === selectedShipping) ?? shippingOptions[0];
+  const effectiveShippingCost = items.length === 0 ? 0 : (shippingOption?.cost ?? 0);
   const total = subtotal + effectiveShippingCost;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (items.length === 0) return;
+    if (items.length === 0 || isSubmitting) return;
+
+    if (!userEmail) {
+      onRequireLogin();
+      return;
+    }
+
+    if (!shippingOption) {
+      setFormError('Nie udało się wczytać wariantów dostawy. Odśwież stronę i spróbuj ponownie.');
+      return;
+    }
 
     if (!customerName.trim() || !customerEmail.trim() || !customerEmail.includes('@')) {
       setFormError('Podaj poprawne imię i adres e-mail do potwierdzenia symulacji.');
@@ -67,13 +83,20 @@ export function CartDrawer({
     }
 
     setFormError(null);
-    onConfirmSimulation({
-      customerName: customerName.trim(),
-      customerEmail: customerEmail.trim(),
-      shippingMethod: shippingOption,
-      shippingCost: effectiveShippingCost,
-      note: note.trim() || undefined,
-    });
+    setIsSubmitting(true);
+    try {
+      await onConfirmSimulation({
+        customerName: customerName.trim(),
+        customerEmail: customerEmail.trim(),
+        shippingMethod: shippingOption,
+        note: note.trim() || undefined,
+      });
+      setNote('');
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Nie udało się zapisać zamówienia.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -203,7 +226,7 @@ export function CartDrawer({
                           <button
                             type="button"
                             onClick={() => onUpdateQuantity(product.id, quantity + 1)}
-                            disabled={quantity >= product.stockCount}
+                            disabled={quantity >= Math.min(product.stockCount, MAX_QUANTITY_PER_ITEM)}
                             aria-label={`Zwiększ ilość produktu ${product.name}`}
                             className="p-1.5 text-zinc-300 hover:text-white disabled:opacity-40 transition-colors"
                           >
@@ -226,7 +249,7 @@ export function CartDrawer({
                   Forma dostępu cyfrowego
                 </h3>
                 <div className="space-y-2">
-                  {SHIPPING_OPTIONS.map((option) => {
+                  {shippingOptions.map((option) => {
                     const isSelected = selectedShipping === option.id;
                     return (
                       <label
@@ -308,11 +331,6 @@ export function CartDrawer({
                     />
                   </div>
                 </div>
-                {formError && (
-                  <p className="text-xs text-red-400 font-medium" role="alert">
-                    {formError}
-                  </p>
-                )}
               </div>
             </div>
 
@@ -335,11 +353,25 @@ export function CartDrawer({
                 </div>
               </div>
 
+              {formError && (
+                <p className="text-xs text-red-400 font-medium" role="alert">
+                  {formError}
+                </p>
+              )}
+
+              <p className="text-xs text-amber-300 font-mono">SYMULACJA — nie pobieramy płatności.</p>
+
               <button
                 type="submit"
-                className="w-full py-3 px-4 text-sm font-medium text-white bg-[#3A0CA3] hover:bg-[#4C1D95] rounded-lg shadow-[0_0_24px_rgba(58,12,163,0.45)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                disabled={isSubmitting}
+                formNoValidate={!userEmail}
+                className="w-full py-3 px-4 text-sm font-medium text-white bg-[#3A0CA3] hover:bg-[#4C1D95] rounded-lg shadow-[0_0_24px_rgba(58,12,163,0.45)] disabled:opacity-60 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
               >
-                Potwierdź symulację zakupu
+                {isSubmitting
+                  ? 'Zapisuję zamówienie…'
+                  : userEmail
+                    ? 'Potwierdź symulację zakupu'
+                    : 'Zaloguj się, aby złożyć zamówienie'}
               </button>
             </div>
           </form>
