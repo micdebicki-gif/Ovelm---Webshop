@@ -6,6 +6,8 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    // Na GitHub Pages strona działa w podkatalogu; lokalnie w katalogu głównym.
+    base: process.env.VITE_BASE || '/',
     plugins: [
       react(),
       tailwindcss(),

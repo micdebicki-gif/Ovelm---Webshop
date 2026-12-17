@@ -20,7 +20,7 @@ export async function signUp(email: string, password: string): Promise<boolean> 
   const { data, error } = await getSupabase().auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: window.location.origin },
+    options: { emailRedirectTo: window.location.origin + import.meta.env.BASE_URL },
   });
   if (error) throw new Error(translate(error.message));
   return data.session === null;
