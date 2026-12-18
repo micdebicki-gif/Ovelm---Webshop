@@ -14,6 +14,9 @@ import { Header } from './components/Header';
 import { OrderHistoryView } from './components/OrderHistoryView';
 import { ProductDetailView } from './components/ProductDetailView';
 import { SimulationConfirmationView } from './components/SimulationConfirmationView';
+import { Toast, ToastData } from './components/Toast';
+import { clearStoredCart, loadCart, saveCart } from './lib/cartStorage';
+import { useRoute } from './lib/navigation';
 import { signOut, watchSession } from './services/authService';
 import { fetchCatalog, fetchShippingOptions } from './services/catalogService';
 import { MAX_QUANTITY_PER_ITEM, placeOrder } from './services/orderService';
@@ -25,22 +28,29 @@ import {
   SimulationOrder,
 } from './types/shop';
 
-type ActiveView = 'catalog' | 'detail' | 'confirmation' | 'orders';
+const INTRO_KEY = 'ovelm-intro-seen';
+
+function isFirstVisit(): boolean {
+  try {
+    return !localStorage.getItem(INTRO_KEY);
+  } catch {
+    return true;
+  }
+}
 
 const maxQuantity = (product: Product) => Math.min(product.stockCount, MAX_QUANTITY_PER_ITEM);
 
 export default function App() {
-  const [showIntro, setShowIntro] = useState<boolean>(true);
+  const [showIntro, setShowIntro] = useState<boolean>(isFirstVisit);
   const [products, setProducts] = useState<Product[]>([]);
   const [shippingOptions, setShippingOptions] = useState<ShippingOption[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const [session, setSession] = useState<Session | null>(null);
+  const [isAuthReady, setIsAuthReady] = useState<boolean>(false);
   const [isAuthOpen, setIsAuthOpen] = useState<boolean>(false);
 
-  const [activeView, setActiveView] = useState<ActiveView>('catalog');
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [exploredProductIds, setExploredProductIds] = useState<string[]>([]);
   const [confirmedOrder, setConfirmedOrder] = useState<SimulationOrder | null>(null);
 
@@ -50,6 +60,16 @@ export default function App() {
 
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
+  const [isCartRestored, setIsCartRestored] = useState<boolean>(false);
+  const [toast, setToast] = useState<ToastData | null>(null);
+
+  // „Wstecz” / „Dalej” zamyka też potwierdzenie zakupu.
+  const leaveConfirmation = useCallback(() => setConfirmedOrder(null), []);
+  const { route, navigate } = useRoute(leaveConfirmation);
+
+  const showToast = (message: string, actionLabel?: string, onAction?: () => void) =>
+    setToast({ id: Date.now(), message, actionLabel, onAction });
+  const closeToast = useCallback(() => setToast(null), []);
 
   const loadCatalog = useCallback(async () => {
     setIsLoading(true);
@@ -58,6 +78,14 @@ export default function App() {
       const [catalog, delivery] = await Promise.all([fetchCatalog(), fetchShippingOptions()]);
       setProducts(catalog);
       setShippingOptions(delivery);
+
+      const restored = loadCart().flatMap(({ id, quantity }) => {
+        const product = catalog.find((item) => item.id === id);
+        if (!product || maxQuantity(product) < 1) return [];
+        return [{ product, quantity: Math.min(maxQuantity(product), quantity) }];
+      });
+      setCartItems((prev) => (prev.length > 0 ? prev : restored));
+      setIsCartRestored(true);
     } catch (err) {
       setErrorMessage(
         err instanceof Error ? err.message : 'Wystąpił nieoczekiwany błąd podczas pobierania danych.'
@@ -71,14 +99,52 @@ export default function App() {
     void loadCatalog();
   }, [loadCatalog]);
 
-  useEffect(() => watchSession(setSession), []);
+  // Zapis dopiero po odtworzeniu, żeby błąd katalogu nie nadpisał koszyka pustym.
+  useEffect(() => {
+    if (isCartRestored) saveCart(cartItems);
+  }, [cartItems, isCartRestored]);
 
-  // Po zmianie użytkownika nie pokazujemy potwierdzenia ani historii poprzedniej osoby.
+  useEffect(
+    () =>
+      watchSession((nextSession, event) => {
+        setSession(nextSession);
+        setIsAuthReady(true);
+        if (event === 'SIGNED_OUT') {
+          clearStoredCart();
+          setCartItems([]);
+          setToast(null);
+        }
+      }),
+    []
+  );
+
+  // Po zmianie użytkownika nie pokazujemy potwierdzenia poprzedniej osoby.
   const userId = session?.user.id ?? null;
   useEffect(() => {
     setConfirmedOrder(null);
-    setActiveView((view) => (view === 'confirmation' || view === 'orders' ? 'catalog' : view));
   }, [userId]);
+
+  const selectedProduct =
+    route.view === 'detail' ? (products.find((item) => item.slug === route.slug) ?? null) : null;
+  const activeView = confirmedOrder ? 'confirmation' : selectedProduct ? 'detail' : route.view;
+
+  // Nieznany produkt albo historia bez logowania: wracamy do katalogu.
+  useEffect(() => {
+    const unknownProduct = route.view === 'detail' && isCartRestored && !selectedProduct;
+    const guestOrders = route.view === 'orders' && isAuthReady && !userId;
+    if (unknownProduct || guestOrders) navigate({ view: 'catalog' }, true);
+  }, [route, isCartRestored, selectedProduct, isAuthReady, userId, navigate]);
+
+  const selectedId = selectedProduct?.id;
+  useEffect(() => {
+    if (!selectedId) return;
+    setExploredProductIds((prev) => (prev.includes(selectedId) ? prev : [...prev, selectedId]));
+  }, [selectedId]);
+
+  const goToCatalog = () => {
+    setConfirmedOrder(null);
+    navigate({ view: 'catalog' });
+  };
 
   const handleSignOut = async () => {
     try {
@@ -121,15 +187,13 @@ export default function App() {
 
   const handleSelectCategory = (category: ProductCategory | 'Wszystkie') => {
     setActiveCategory(category);
-    setActiveView('catalog');
-    setSelectedProduct(null);
+    goToCatalog();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSelectProduct = (product: Product) => {
-    setSelectedProduct(product);
-    setActiveView('detail');
-    setExploredProductIds((prev) => (prev.includes(product.id) ? prev : [...prev, product.id]));
+    setConfirmedOrder(null);
+    navigate({ view: 'detail', slug: product.slug });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -147,6 +211,17 @@ export default function App() {
     });
   };
 
+  /** Dodanie z katalogu lub strony produktu: z powiadomieniem. */
+  const handleAddWithToast = (product: Product, quantity = 1) => {
+    const inCart = cartItems.find((item) => item.product.id === product.id)?.quantity ?? 0;
+    handleAddToCart(product, quantity);
+    showToast(
+      inCart >= maxQuantity(product) ? 'Masz już maksymalną ilość' : `Dodano: ${product.name}`,
+      'Zobacz koszyk',
+      () => setIsCartOpen(true)
+    );
+  };
+
   const handleBuyNow = (product: Product, quantity = 1) => {
     handleAddToCart(product, quantity);
     setIsCartOpen(true);
@@ -154,7 +229,7 @@ export default function App() {
 
   const handleUpdateQuantity = (productId: string, nextQuantity: number) => {
     if (nextQuantity <= 0) {
-      setCartItems((prev) => prev.filter((item) => item.product.id !== productId));
+      handleRemoveItem(productId);
       return;
     }
     setCartItems((prev) =>
@@ -167,11 +242,28 @@ export default function App() {
   };
 
   const handleRemoveItem = (productId: string) => {
+    const index = cartItems.findIndex((item) => item.product.id === productId);
+    if (index < 0) return;
+    const removed = cartItems[index];
     setCartItems((prev) => prev.filter((item) => item.product.id !== productId));
+    showToast(`Usunięto: ${removed.product.name}`, 'Cofnij', () =>
+      setCartItems((prev) =>
+        prev.some((item) => item.product.id === productId)
+          ? prev
+          : [...prev.slice(0, index), removed, ...prev.slice(index)]
+      )
+    );
   };
 
   const handleClearCart = () => {
+    const removed = cartItems;
     setCartItems([]);
+    showToast('Wyczyszczono koszyk', 'Cofnij', () =>
+      setCartItems((prev) => [
+        ...removed,
+        ...prev.filter((item) => !removed.some((r) => r.product.id === item.product.id)),
+      ])
+    );
   };
 
   /** Błąd z bazy leci wyżej do koszyka; koszyk czyścimy dopiero po udanym zapisie. */
@@ -201,14 +293,16 @@ export default function App() {
       note: payload.note,
     });
     setCartItems([]);
+    setToast(null);
     setIsCartOpen(false);
-    setActiveView('confirmation');
+    // Potwierdzenie dostaje własny krok historii (ten sam adres), żeby „Wstecz” nie wychodziło ze sklepu.
+    window.history.pushState(null, '', window.location.pathname);
+    navigate({ view: 'catalog' });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleReturnFromConfirmation = () => {
-    setConfirmedOrder(null);
-    setActiveView('catalog');
+    goToCatalog();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -229,7 +323,18 @@ export default function App() {
         activeView === 'detail' && selectedProduct ? 'pb-20 lg:pb-0' : ''
       }`}
     >
-      {showIntro && <GeometricIntro onComplete={() => setShowIntro(false)} />}
+      {showIntro && (
+        <GeometricIntro
+          onComplete={() => {
+            setShowIntro(false);
+            try {
+              localStorage.setItem(INTRO_KEY, '1');
+            } catch {
+              // Pamięć zablokowana: animacja pokaże się ponownie.
+            }
+          }}
+        />
+      )}
 
       <Header
         cartCount={cartCount}
@@ -241,14 +346,15 @@ export default function App() {
         onOpenAuth={() => setIsAuthOpen(true)}
         onSignOut={handleSignOut}
         onOpenOrders={() => {
-          setActiveView('orders');
+          setConfirmedOrder(null);
+          navigate({ view: 'orders' });
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
       />
 
       <main className="flex-1">
         {activeView === 'orders' && userId ? (
-          <OrderHistoryView key={userId} onReturnToCatalog={() => setActiveView('catalog')} />
+          <OrderHistoryView key={userId} onReturnToCatalog={goToCatalog} />
         ) : activeView === 'confirmation' && confirmedOrder ? (
           <SimulationConfirmationView
             order={confirmedOrder}
@@ -262,8 +368,8 @@ export default function App() {
             quantityInCart={
               cartItems.find((item) => item.product.id === selectedProduct.id)?.quantity ?? 0
             }
-            onBack={() => setActiveView('catalog')}
-            onAddToCart={handleAddToCart}
+            onBack={goToCatalog}
+            onAddToCart={handleAddWithToast}
             onBuyNow={handleBuyNow}
             onOpenCart={() => setIsCartOpen(true)}
             onSelectProduct={handleSelectProduct}
@@ -284,13 +390,15 @@ export default function App() {
             onSearchChange={setSearchQuery}
             onSortChange={setSortBy}
             onSelectProduct={handleSelectProduct}
-            onAddToCart={handleAddToCart}
+            onAddToCart={handleAddWithToast}
             onRetryFetch={loadCatalog}
           />
         )}
       </main>
 
       <Footer onReplayIntro={() => setShowIntro(true)} />
+
+      {toast && <Toast toast={toast} onClose={closeToast} />}
 
       {isAuthOpen && <AuthModal onClose={() => setIsAuthOpen(false)} />}
 

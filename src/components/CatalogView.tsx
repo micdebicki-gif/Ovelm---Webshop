@@ -131,13 +131,16 @@ export function CatalogView({
             </div>
 
             <div className="flex flex-wrap items-center gap-4">
-              <a
-                href="#katalog-systemow"
+              <button
+                type="button"
+                onClick={() =>
+                  document.getElementById('katalog-systemow')?.scrollIntoView({ behavior: 'smooth' })
+                }
                 className="inline-flex items-center gap-2.5 px-6 py-3.5 text-sm font-medium text-white bg-[#3A0CA3] hover:bg-[#4C1D95] rounded-lg shadow-[0_0_32px_rgba(58,12,163,0.55)] transition-all duration-150 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
               >
                 <span>Rozpocznij eksplorację</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </a>
+              </button>
 
               <button
                 type="button"

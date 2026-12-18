@@ -1,4 +1,4 @@
-import { Session } from '@supabase/supabase-js';
+import { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { getSupabase } from '../lib/supabaseClient';
 
 function translate(message: string): string {
@@ -32,9 +32,11 @@ export async function signOut(): Promise<void> {
 }
 
 /** Nasłuchuje zmian sesji (także odtworzenia po odświeżeniu strony). Zwraca funkcję wypisującą. */
-export function watchSession(onChange: (session: Session | null) => void): () => void {
+export function watchSession(
+  onChange: (session: Session | null, event: AuthChangeEvent) => void
+): () => void {
   try {
-    const { data } = getSupabase().auth.onAuthStateChange((_event, session) => onChange(session));
+    const { data } = getSupabase().auth.onAuthStateChange((event, session) => onChange(session, event));
     return () => data.subscription.unsubscribe();
   } catch {
     // Brak konfiguracji: czytelny błąd pokazuje już widok katalogu.
