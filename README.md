@@ -44,7 +44,7 @@ Na czas testów można wyłączyć potwierdzanie e-maila: Authentication > Sign 
 | Warianty dostawy | tabela `delivery_options` |
 | Konta | Supabase Auth (e-mail i hasło) |
 | Zamówienia | tabele `orders` i `order_items`, zapis tylko przez funkcję `place_order` |
-| Koszyk | pamięć przeglądarki (znika po odświeżeniu) |
+| Koszyk | pamięć przeglądarki (`ovelm-cart`: tylko id i ilość; czyszczony po wylogowaniu) |
 
 `src/data/products.ts` służy już tylko do wygenerowania seeda (`npx tsx scripts/eksport-katalogu.ts`). Zmiana w tym pliku nie zmienia sklepu, dopóki nie trafi do bazy.
 

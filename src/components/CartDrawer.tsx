@@ -1,5 +1,6 @@
 import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useModal } from '../lib/useModal';
 import { formatPricePLN } from '../services/catalogService';
 import { MAX_QUANTITY_PER_ITEM } from '../services/orderService';
 import { CartItem, DeliveryTierId, Product, ShippingOption } from '../types/shop';
@@ -44,16 +45,7 @@ export function CartDrawer({
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  const dialogRef = useModal(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -101,6 +93,7 @@ export function CartDrawer({
 
   return (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-50 flex justify-end"
       role="dialog"
       aria-modal="true"
@@ -136,6 +129,7 @@ export function CartDrawer({
             <button
               type="button"
               onClick={onClose}
+              data-autofocus
               aria-label="Zamknij koszyk"
               className="p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors"
             >

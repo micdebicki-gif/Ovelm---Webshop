@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useState } from 'react';
+import { useModal } from '../lib/useModal';
 import { signIn, signUp } from '../services/authService';
 
 interface AuthModalProps {
@@ -19,13 +20,7 @@ export function AuthModal({ onClose }: AuthModalProps) {
   const [info, setInfo] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  const dialogRef = useModal(true, onClose);
 
   const switchMode = () => {
     setMode(mode === 'login' ? 'register' : 'login');
@@ -57,6 +52,7 @@ export function AuthModal({ onClose }: AuthModalProps) {
 
   return (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-[60] flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
@@ -95,7 +91,7 @@ export function AuthModal({ onClose }: AuthModalProps) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              autoFocus
+              data-autofocus
               className={INPUT_CLASS}
             />
           </div>
