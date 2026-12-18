@@ -81,7 +81,7 @@ export function CartDrawer({
         customerName: customerName.trim(),
         customerEmail: customerEmail.trim(),
         shippingMethod: shippingOption,
-        note: note.trim() || undefined,
+        note: selectedShipping === 'onboarding' ? note.trim() || undefined : undefined,
       });
       setNote('');
     } catch (err) {
@@ -248,29 +248,29 @@ export function CartDrawer({
                     return (
                       <label
                         key={option.id}
-                        className={`flex items-center justify-between gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
+                        className={`flex items-start justify-between gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
                           isSelected
                             ? 'border-[#5B21B6] bg-[#3A0CA3]/20'
                             : 'border-white/10 hover:border-white/25'
                         }`}
                       >
-                        <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="flex items-start gap-2.5 min-w-0">
                           <input
                             type="radio"
                             name="shippingMethod"
                             value={option.id}
                             checked={isSelected}
                             onChange={() => setSelectedShipping(option.id)}
-                            className="accent-violet-500"
+                            className="accent-violet-500 mt-1 shrink-0"
                           />
                           <div className="min-w-0">
-                            <p className="text-sm font-medium text-white truncate">
+                            <p className="text-sm font-medium text-white leading-snug break-words">
                               {option.label}
                             </p>
-                            <p className="text-xs text-zinc-400">{option.eta}</p>
+                            <p className="text-xs text-zinc-400 mt-0.5">{option.eta}</p>
                           </div>
                         </div>
-                        <span className="text-xs font-semibold tabular-nums font-mono text-white shrink-0">
+                        <span className="text-xs font-semibold tabular-nums font-mono text-white text-right shrink-0 pt-0.5">
                           {formatPricePLN(option.cost)}
                         </span>
                       </label>
@@ -279,53 +279,57 @@ export function CartDrawer({
                 </div>
               </div>
 
-              {/* Buyer Details */}
-              <div className="pt-4 border-t border-white/10 space-y-3">
-                <h3 className="text-xs uppercase tracking-wider font-medium text-zinc-400">
-                  Dane do symulacji dostępu
-                </h3>
-                <div className="space-y-2.5">
-                  <div>
-                    <label htmlFor="sim-name" className="block text-xs font-medium text-zinc-300 mb-1">
-                      Imię i nazwisko
-                    </label>
-                    <input
-                      id="sim-name"
-                      type="text"
-                      value={customerName}
-                      onChange={(e) => setCustomerName(e.target.value)}
-                      required
-                      className="w-full px-3 py-2 text-sm bg-[#050505] border border-white/15 rounded-lg text-white focus:outline-none focus:border-violet-500"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="sim-email" className="block text-xs font-medium text-zinc-300 mb-1">
-                      Adres e-mail
-                    </label>
-                    <input
-                      id="sim-email"
-                      type="email"
-                      value={customerEmail}
-                      onChange={(e) => setCustomerEmail(e.target.value)}
-                      required
-                      className="w-full px-3 py-2 text-sm bg-[#050505] border border-white/15 rounded-lg text-white focus:outline-none focus:border-violet-500"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="sim-note" className="block text-xs font-medium text-zinc-300 mb-1">
-                      Uwagi (opcjonalnie)
-                    </label>
-                    <input
-                      id="sim-note"
-                      type="text"
-                      value={note}
-                      onChange={(e) => setNote(e.target.value)}
-                      placeholder="Np. preferowany termin sesji wdrożeniowej"
-                      className="w-full px-3 py-2 text-sm bg-[#050505] border border-white/15 rounded-lg text-white placeholder:text-zinc-400 focus:outline-none focus:border-violet-500"
-                    />
+              {/* Buyer Details (logged-in users only) */}
+              {userEmail && (
+                <div className="pt-4 border-t border-white/10 space-y-3">
+                  <h3 className="text-xs uppercase tracking-wider font-medium text-zinc-400">
+                    Dane do symulacji dostępu
+                  </h3>
+                  <div className="space-y-2.5">
+                    <div>
+                      <label htmlFor="sim-name" className="block text-xs font-medium text-zinc-300 mb-1">
+                        Imię i nazwisko
+                      </label>
+                      <input
+                        id="sim-name"
+                        type="text"
+                        value={customerName}
+                        onChange={(e) => setCustomerName(e.target.value)}
+                        required
+                        className="w-full px-3 py-2 text-sm bg-[#050505] border border-white/15 rounded-lg text-white focus:outline-none focus:border-violet-500"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="sim-email" className="block text-xs font-medium text-zinc-300 mb-1">
+                        Adres e-mail
+                      </label>
+                      <input
+                        id="sim-email"
+                        type="email"
+                        value={customerEmail}
+                        onChange={(e) => setCustomerEmail(e.target.value)}
+                        required
+                        className="w-full px-3 py-2 text-sm bg-[#050505] border border-white/15 rounded-lg text-white focus:outline-none focus:border-violet-500"
+                      />
+                    </div>
+                    {selectedShipping === 'onboarding' && (
+                      <div>
+                        <label htmlFor="sim-note" className="block text-xs font-medium text-zinc-300 mb-1">
+                          Uwagi (opcjonalnie)
+                        </label>
+                        <input
+                          id="sim-note"
+                          type="text"
+                          value={note}
+                          onChange={(e) => setNote(e.target.value)}
+                          placeholder="Np. preferowany termin sesji wdrożeniowej"
+                          className="w-full px-3 py-2 text-sm bg-[#050505] border border-white/15 rounded-lg text-white placeholder:text-zinc-400 focus:outline-none focus:border-violet-500"
+                        />
+                      </div>
+                    )}
                   </div>
                 </div>
-              </div>
+              )}
             </div>
 
             {/* Summary Footer */}
@@ -355,18 +359,26 @@ export function CartDrawer({
 
               <p className="text-xs text-amber-300 font-mono">SYMULACJA — nie pobieramy płatności.</p>
 
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                formNoValidate={!userEmail}
-                className="w-full py-3 px-4 text-sm font-medium text-white bg-[#3A0CA3] hover:bg-[#4C1D95] rounded-lg shadow-[0_0_24px_rgba(58,12,163,0.45)] disabled:opacity-60 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
-              >
-                {isSubmitting
-                  ? 'Zapisuję zamówienie…'
-                  : userEmail
-                    ? 'Potwierdź symulację zakupu'
-                    : 'Zaloguj się, aby złożyć zamówienie'}
-              </button>
+              {userEmail ? (
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full py-3 px-4 text-sm font-medium text-white bg-[#3A0CA3] hover:bg-[#4C1D95] rounded-lg shadow-[0_0_24px_rgba(58,12,163,0.45)] disabled:opacity-60 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                >
+                  {isSubmitting ? 'Zapisuję zamówienie…' : 'Potwierdź symulację zakupu'}
+                </button>
+              ) : (
+                <div className="space-y-3">
+                  <p className="text-sm text-zinc-300">Zaloguj się, aby potwierdzić zakup.</p>
+                  <button
+                    type="button"
+                    onClick={onRequireLogin}
+                    className="w-full py-3 px-4 text-sm font-medium text-white bg-[#3A0CA3] hover:bg-[#4C1D95] rounded-lg shadow-[0_0_24px_rgba(58,12,163,0.45)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                  >
+                    Zaloguj się
+                  </button>
+                </div>
+              )}
             </div>
           </form>
         )}

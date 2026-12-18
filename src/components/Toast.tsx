@@ -6,6 +6,7 @@ export interface ToastData {
   message: string;
   actionLabel?: string;
   onAction?: () => void;
+  kind?: 'cart' | 'undo';
 }
 
 interface ToastProps {
