@@ -56,5 +56,10 @@ Zrobione (Pull Request 10, z AI Studio): przyciski w karcie produktu nie wychodz
 - Drugie konto testowe; sprawdzić w Supabase ustawienie „Confirm email”.
 - Przećwiczyć demo błędu (F12 > Network, blokada `rpc/place_order`).
 - Na samym końcu, gdy Michał poprosi: ściąga na obronę z wyjaśnieniem `place_order` i tego, jak sprawdzono poprawność.
+- Sekcja „Wyniki testów” w README (nie jest wymogiem PDF, ale dobrze ją mieć): uruchomić `node scripts/test-bezpieczenstwa.mjs` (hasła wpisuje Michał) i testy SQL, wpisać datę i wynik każdego sprawdzenia, bez haseł i adresów e-mail.
+
+## Następna sesja: zacząć od tego
+
+Grafika, która pokazuje, co jest w każdym folderze plików projektowych (repo `C:\dev\Online-Shop-Ovelm` i folder studiów `...\Computer science w ekonomii`), żeby Michał szybko to przyswoił przed prezentacją. Prosto, po polsku: folder → do czego służy → najważniejsze pliki. Najpierw zapytać, czy grafika ma być stroną (artefakt), obrazkiem czy plikiem do druku.
 
 Na później, przy prawdziwym sklepie: płatności, regulamin, polityka prywatności, zwroty, reset hasła.
