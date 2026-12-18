@@ -20,8 +20,19 @@ Forma Digital (repo `Ovelm---Webshop`): symulator sklepu z produktami cyfrowymi,
 1. Nowa gałąź od `main` (np. `feature/ux-grupa-b`), nigdy praca bezpośrednio na `main`.
 2. Przed Pull Requestem: `npm run lint` i `npm run build` (to samo sprawdza publikacja), potem przeklikanie zakupu lokalnie (`npm run dev`, http://localhost:3000) na komputerze i w widoku telefonu (375 px).
 3. Pull Request do `main`. Scala Michał albo Claude dopiero po jego wyraźnym „scal”.
-4. Po scaleniu: sprawdzić stronę na żywo i wygenerować od nowa `C:\dev\Online-Shop-Ovelm.zip` z aktualnego `main`, bez `.env`, `node_modules` i `dist`.
+4. Po scaleniu: sprawdzić stronę na żywo i wygenerować od nowa `C:\dev\Online-Shop-Ovelm.zip` z aktualnego `main` (`git archive`), bez `.env`, `node_modules` i `dist`. Kopię wrzucić też do folderu studiów `...\Computer science w ekonomii\Projekt zaliczeniowy\`.
 5. Nie zmieniać nazw „Zamówienia” i „Zaloguj” (używa ich scenariusz demo w README).
+
+## Praca z Google AI Studio (od 18.12.2026)
+
+Michał poprawia wygląd w Google AI Studio, podpiętym do osobnego, prywatnego repo `micdebicki-gif/Ovelm-AI-Studio` (kopia, Actions wyłączone; lokalnie remote `studio`). AI Studio synchronizuje się tylko z `main` tej kopii. Claude pilnuje bazy i GitHuba.
+
+1. Po „gotowe” od Michała: `git fetch studio`, gałąź od `main`, przenieść tylko frontend: `git checkout studio/main -- src/App.tsx src/components ...`.
+2. Odrzucać zmiany w `src/services`, `src/lib`, `src/types`, `src/data`, `.env.example`, `Supabase/`, `.github/`, `package.json` i `base` w `vite.config.ts`. AI Studio potrafi dopisać „tryb demo” (fałszywe logowanie, ceny w przeglądarce) — tak było w Pull Requeście 10.
+3. Lint, build, test lokalny (gość: 1024 i 375 px; zakup po zalogowaniu przez Claude in Chrome, Michał jest tam zalogowany na koncie testowym), Pull Request do `main`.
+4. Po scaleniu: `git push --force-with-lease studio main` (tylko gdy Michał nie ma tam niewysłanych zmian), potem Michał klika „Pull Changes” w AI Studio.
+
+`main` w `Ovelm---Webshop` ma regułę „Ochrona main”: blokada force push i usunięcia gałęzi.
 
 ## Rozmowa z Michałem
 
@@ -34,5 +45,16 @@ Zrobione (grupa A, Pull Request 5): nagłówek mieści się na telefonie, „Prz
 Zrobione (grupa B, Pull Request 6): koszyk zapamiętany (`ovelm-cart`), adresy `?produkt=` i `?widok=zamowienia`, powiadomienia z „Cofnij”, animacja tylko przy pierwszej wizycie, okna z fokusem i Esc.
 
 Zrobione (grupa C, Pull Request 7): prostsze teksty, krótsza góra strony, jaśniejszy szary tekst, lepsze puste stany i ekran po zakupie.
+
+Zrobione (Pull Request 9): README z rysunkiem ścieżki zakupu, sekcją „Dostęp testowy” i przypadkami błędu w scenariuszu demo (wymogi z `Projekt_zaliczeniowy.pdf`, wariant 2).
+
+Zrobione (Pull Request 10, z AI Studio): przyciski w karcie produktu nie wychodzą poza kartę, gość w koszyku widzi prośbę o logowanie zamiast formularza, pełne nazwy wariantów, notatka tylko przy sesji wdrożeniowej, „Kopiuj klucz” po zakupie, dekoracyjna grafika na górze.
+
+## Przed prezentacją (do zrobienia)
+
+- Dostęp testowy: Michał ustala z prowadzącym na prezentacji. Potem jedno zdanie w README w sekcji „Dostęp testowy” (bez haseł).
+- Drugie konto testowe; sprawdzić w Supabase ustawienie „Confirm email”.
+- Przećwiczyć demo błędu (F12 > Network, blokada `rpc/place_order`).
+- Na samym końcu, gdy Michał poprosi: ściąga na obronę z wyjaśnieniem `place_order` i tego, jak sprawdzono poprawność.
 
 Na później, przy prawdziwym sklepie: płatności, regulamin, polityka prywatności, zwroty, reset hasła.
