@@ -33,6 +33,6 @@ Zrobione (grupa A, Pull Request 5): nagłówek mieści się na telefonie, „Prz
 
 Zrobione (grupa B, Pull Request 6): koszyk zapamiętany (`ovelm-cart`), adresy `?produkt=` i `?widok=zamowienia`, powiadomienia z „Cofnij”, animacja tylko przy pierwszej wizycie, okna z fokusem i Esc.
 
-Zrobione (grupa C, gałąź `feature/ux-grupa-c`): prostsze teksty, krótsza góra strony, jaśniejszy szary tekst, lepsze puste stany i ekran po zakupie.
+Zrobione (grupa C, Pull Request 7): prostsze teksty, krótsza góra strony, jaśniejszy szary tekst, lepsze puste stany i ekran po zakupie.
 
 Na później, przy prawdziwym sklepie: płatności, regulamin, polityka prywatności, zwroty, reset hasła.
