@@ -212,13 +212,23 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  // Najtańszy produkt z całego katalogu (niezależnie od filtra) jako „pakiet startowy”.
+  const starterProduct = useMemo(
+    () => products.reduce<Product | null>((min, p) => (!min || p.price < min.price ? p : min), null),
+    [products]
+  );
+
   const relatedProducts = useMemo(() => {
     if (!selectedProduct) return [];
     return products.filter((item) => item.id !== selectedProduct.id).slice(0, 3);
   }, [products, selectedProduct]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#050505] text-[#F4F4F6]">
+    <div
+      className={`min-h-screen flex flex-col bg-[#050505] text-[#F4F4F6] ${
+        activeView === 'detail' && selectedProduct ? 'pb-20 lg:pb-0' : ''
+      }`}
+    >
       {showIntro && <GeometricIntro onComplete={() => setShowIntro(false)} />}
 
       <Header
@@ -249,14 +259,19 @@ export default function App() {
             key={selectedProduct.id}
             product={selectedProduct}
             relatedProducts={relatedProducts}
+            quantityInCart={
+              cartItems.find((item) => item.product.id === selectedProduct.id)?.quantity ?? 0
+            }
             onBack={() => setActiveView('catalog')}
             onAddToCart={handleAddToCart}
             onBuyNow={handleBuyNow}
+            onOpenCart={() => setIsCartOpen(true)}
             onSelectProduct={handleSelectProduct}
           />
         ) : (
           <CatalogView
             products={filteredAndSortedProducts}
+            starterProduct={starterProduct}
             totalCount={products.length}
             isLoading={isLoading}
             errorMessage={errorMessage}

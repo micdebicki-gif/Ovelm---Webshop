@@ -1,4 +1,4 @@
-import { ShoppingBag } from 'lucide-react';
+import { LogOut, Receipt, ShoppingBag } from 'lucide-react';
 import { ProductCategory } from '../types/shop';
 
 interface HeaderProps {
@@ -33,7 +33,7 @@ export function Header({
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 bg-[#050505]/90 backdrop-blur-md border-b border-white/10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 sm:gap-8">
         <button
           type="button"
           onClick={() => onSelectCategory('Wszystkie')}
@@ -41,7 +41,7 @@ export function Header({
           style={{ fontFamily: 'var(--font-display)' }}
         >
           Forma Digital
-          <span className="ml-2 align-middle text-[10px] font-mono tracking-widest text-amber-300 border border-amber-300/40 rounded px-1.5 py-0.5">
+          <span className="ml-1.5 sm:ml-2 align-middle text-[10px] font-mono tracking-widest text-amber-300 border border-amber-300/40 rounded px-1.5 py-0.5">
             SYMULACJA
           </span>
         </button>
@@ -69,7 +69,7 @@ export function Header({
           })}
         </nav>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {userEmail ? (
             <>
               <span className="hidden lg:inline max-w-[180px] truncate text-xs text-zinc-400" title={userEmail}>
@@ -78,16 +78,20 @@ export function Header({
               <button
                 type="button"
                 onClick={onOpenOrders}
-                className="text-sm font-medium text-zinc-400 hover:text-white whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 rounded-sm"
+                aria-label="Zamówienia"
+                className="inline-flex items-center p-2 sm:p-0 text-sm font-medium text-zinc-400 hover:text-white whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 rounded-sm"
               >
-                Zamówienia
+                <Receipt className="w-4 h-4 sm:hidden" aria-hidden="true" />
+                <span className="hidden sm:inline">Zamówienia</span>
               </button>
               <button
                 type="button"
                 onClick={onSignOut}
-                className="text-sm font-medium text-zinc-400 hover:text-white whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 rounded-sm"
+                aria-label="Wyloguj"
+                className="inline-flex items-center p-2 sm:p-0 text-sm font-medium text-zinc-400 hover:text-white whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 rounded-sm"
               >
-                Wyloguj
+                <LogOut className="w-4 h-4 sm:hidden" aria-hidden="true" />
+                <span className="hidden sm:inline">Wyloguj</span>
               </button>
             </>
           ) : (
@@ -103,10 +107,10 @@ export function Header({
             type="button"
             onClick={onOpenCart}
             aria-label={`Otwórz koszyk, liczba produktów: ${cartCount}`}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#3A0CA3] hover:bg-[#4C1D95] rounded-lg shadow-[0_0_24px_rgba(58,12,163,0.45)] active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
+            className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 text-sm font-medium text-white bg-[#3A0CA3] hover:bg-[#4C1D95] rounded-lg shadow-[0_0_24px_rgba(58,12,163,0.45)] active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
           >
             <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Koszyk</span>
+            <span className="hidden sm:inline">Koszyk</span>
             <span className="tabular-nums font-mono text-xs text-violet-200">({cartCount})</span>
           </button>
         </div>

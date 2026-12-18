@@ -9,6 +9,8 @@ export type SortOption = 'default' | 'price-asc' | 'price-desc';
 
 interface CatalogViewProps {
   products: Product[];
+  /** Najtańszy produkt z całego katalogu, niezależnie od filtra. */
+  starterProduct: Product | null;
   totalCount: number;
   isLoading: boolean;
   errorMessage: string | null;
@@ -60,6 +62,7 @@ const QUEST_PATHS: Array<{
 
 export function CatalogView({
   products,
+  starterProduct,
   totalCount,
   isLoading,
   errorMessage,
@@ -139,12 +142,15 @@ export function CatalogView({
               <button
                 type="button"
                 onClick={() => {
-                  const first = products[0];
-                  if (first) onSelectProduct(first);
+                  if (starterProduct) onSelectProduct(starterProduct);
                 }}
+                disabled={!starterProduct}
                 className="inline-flex items-center gap-2 px-5 py-3.5 text-sm font-medium text-zinc-200 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
               >
-                <span>Zobacz pakiet startowy (10 zł)</span>
+                <span>
+                  Zobacz pakiet startowy
+                  {starterProduct ? ` (${formatPricePLN(starterProduct.price)})` : ''}
+                </span>
               </button>
             </div>
           </div>

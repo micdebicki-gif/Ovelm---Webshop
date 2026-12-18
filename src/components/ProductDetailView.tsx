@@ -8,18 +8,23 @@ import { DigitalArtwork } from './DigitalArtwork';
 interface ProductDetailViewProps {
   product: Product;
   relatedProducts: Product[];
+  /** Ile sztuk tego produktu jest już w koszyku. */
+  quantityInCart: number;
   onBack: () => void;
   onAddToCart: (product: Product, quantity: number) => void;
   onBuyNow: (product: Product, quantity: number) => void;
+  onOpenCart: () => void;
   onSelectProduct: (product: Product) => void;
 }
 
 export function ProductDetailView({
   product,
   relatedProducts,
+  quantityInCart,
   onBack,
   onAddToCart,
   onBuyNow,
+  onOpenCart,
   onSelectProduct,
 }: ProductDetailViewProps) {
   const [quantity, setQuantity] = useState(1);
@@ -39,6 +44,14 @@ export function ProductDetailView({
     setAddedFeedback(true);
     window.setTimeout(() => setAddedFeedback(false), 1200);
   };
+
+  // Gdy produkt jest już w koszyku, drugi przycisk tylko otwiera koszyk (bez ponownego dodawania).
+  const handleSecondary = () => {
+    if (quantityInCart > 0) onOpenCart();
+    else onBuyNow(product, quantity);
+  };
+  const secondaryLabel =
+    quantityInCart > 0 ? `Przejdź do koszyka (${quantityInCart})` : 'Kup teraz';
 
   const activeLayer = product.layers[activeLayerIndex] ?? product.layers[0];
 
@@ -206,10 +219,10 @@ export function ProductDetailView({
 
               <button
                 type="button"
-                onClick={() => onBuyNow(product, quantity)}
+                onClick={handleSecondary}
                 className="w-full px-4 py-3 text-sm font-medium text-white bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
               >
-                Przejdź do koszyka
+                {secondaryLabel}
               </button>
             </div>
 
@@ -254,6 +267,37 @@ export function ProductDetailView({
           </div>
         </section>
       )}
+
+      {/* Pasek zakupu na telefonie: cena i przycisk zawsze pod ręką */}
+      <div className="lg:hidden fixed inset-x-0 bottom-0 z-20 border-t border-white/10 bg-[#0B0B10]/95 backdrop-blur-md px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs text-zinc-400 truncate">{product.name}</p>
+            <p className="text-base font-semibold text-white tabular-nums font-mono">
+              {formatPricePLN(product.price * quantity)}
+              {quantity > 1 && (
+                <span className="ml-1.5 text-xs font-normal text-zinc-400">({quantity} szt.)</span>
+              )}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleAdd}
+            className={`shrink-0 inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-medium rounded-lg transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${
+              addedFeedback ? 'bg-emerald-700 text-white' : 'bg-[#3A0CA3] text-white hover:bg-[#4C1D95]'
+            }`}
+          >
+            {addedFeedback ? (
+              <>
+                <Check className="w-4 h-4" aria-hidden="true" />
+                <span>Dodano</span>
+              </>
+            ) : (
+              <span>Dodaj do koszyka</span>
+            )}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
