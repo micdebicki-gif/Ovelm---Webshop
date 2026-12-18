@@ -1,5 +1,4 @@
 import { ArrowRight, Check, Search, SlidersHorizontal } from 'lucide-react';
-import { motion } from 'motion/react';
 import { useState } from 'react';
 import { formatPricePLN } from '../services/catalogService';
 import { Product, ProductCategory } from '../types/shop';
@@ -49,21 +48,12 @@ export function CatalogView({
   onRetryFetch,
 }: CatalogViewProps) {
   const [recentlyAddedId, setRecentlyAddedId] = useState<string | null>(null);
-  const [heroTilt, setHeroTilt] = useState({ x: 0, y: 0 });
-
   const handleQuickAdd = (product: Product) => {
     onAddToCart(product, 1);
     setRecentlyAddedId(product.id);
     window.setTimeout(() => {
       setRecentlyAddedId((prev) => (prev === product.id ? null : prev));
     }, 1100);
-  };
-
-  const handleHeroMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width - 0.5;
-    const py = (e.clientY - rect.top) / rect.height - 0.5;
-    setHeroTilt({ x: px * 14, y: py * -14 });
   };
 
   return (
@@ -113,32 +103,24 @@ export function CatalogView({
             </div>
           </div>
 
-          {/* Interactive Spatial Geometric Showcase */}
+          {/* Decorative Geometric Accent */}
           <div
-            onMouseMove={handleHeroMove}
-            onMouseLeave={() => setHeroTilt({ x: 0, y: 0 })}
-            className="hidden md:flex lg:col-span-5 min-h-[300px] lg:min-h-[380px] rounded-2xl border border-white/10 obsidian-gradient-surface relative overflow-hidden items-center justify-center p-8 cursor-crosshair"
+            aria-hidden="true"
+            className="hidden md:flex lg:col-span-5 min-h-[280px] lg:min-h-[360px] relative overflow-hidden items-center justify-center p-8 pointer-events-none select-none"
           >
             <div
-              className="absolute inset-0 opacity-20 pointer-events-none"
+              className="absolute inset-0 opacity-20"
               style={{
                 backgroundImage:
-                  'radial-gradient(rgba(255,255,255,0.22) 1px, transparent 1px)',
+                  'radial-gradient(rgba(255,255,255,0.2) 1px, transparent 1px)',
                 backgroundSize: '20px 20px',
+                maskImage: 'radial-gradient(circle at center, black 35%, transparent 75%)',
+                WebkitMaskImage: 'radial-gradient(circle at center, black 35%, transparent 75%)',
               }}
-              aria-hidden="true"
             />
 
-            <motion.div
-              animate={{
-                rotateX: heroTilt.y,
-                rotateY: heroTilt.x,
-              }}
-              transition={{ type: 'spring', stiffness: 180, damping: 20 }}
-              style={{ transformStyle: 'preserve-3d' }}
-              className="relative w-56 h-56 flex items-center justify-center"
-            >
-              <svg viewBox="0 0 220 220" className="w-full h-full overflow-visible" aria-hidden="true">
+            <div className="relative w-56 h-56 flex items-center justify-center opacity-90">
+              <svg viewBox="0 0 220 220" className="w-full h-full overflow-visible">
                 <circle
                   cx="110"
                   cy="110"
@@ -150,25 +132,24 @@ export function CatalogView({
                 />
                 <polygon
                   points="110,20 188,65 188,155 110,200 32,155 32,65"
-                  fill="rgba(58, 12, 163, 0.18)"
+                  fill="rgba(58, 12, 163, 0.14)"
                   stroke="#8B5CF6"
                   strokeWidth="1.5"
                 />
                 <polygon
                   points="110,48 164,79 164,141 110,172 56,141 56,79"
-                  fill="rgba(5, 5, 5, 0.72)"
-                  stroke="rgba(255,255,255,0.45)"
+                  fill="rgba(5, 5, 5, 0.65)"
+                  stroke="rgba(255,255,255,0.4)"
                   strokeWidth="1.2"
                 />
                 <path
                   d="M110 20 L110 110 M188 155 L110 110 M32 155 L110 110"
-                  stroke="rgba(255,255,255,0.28)"
+                  stroke="rgba(255,255,255,0.24)"
                   strokeWidth="1"
                 />
                 <circle cx="110" cy="110" r="9" fill="#FFFFFF" />
               </svg>
-            </motion.div>
-
+            </div>
           </div>
         </section>
 
@@ -347,12 +328,12 @@ export function CatalogView({
                         </p>
                       </div>
 
-                      <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-3">
+                      <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5">
                         <span className="text-base font-semibold text-white tabular-nums font-mono whitespace-nowrap">
                           {formatPricePLN(product.price)}
                         </span>
 
-                        <div className="flex items-center gap-2 shrink-0">
+                        <div className="flex flex-wrap items-center gap-2 ml-auto max-w-full">
                           <button
                             type="button"
                             onClick={() => onSelectProduct(product)}

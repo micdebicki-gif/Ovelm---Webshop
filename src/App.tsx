@@ -66,9 +66,17 @@ export default function App() {
   const leaveConfirmation = useCallback(() => setConfirmedOrder(null), []);
   const { route, navigate } = useRoute(leaveConfirmation);
 
-  const showToast = (message: string, actionLabel?: string, onAction?: () => void) =>
-    setToast({ id: Date.now(), message, actionLabel, onAction });
+  const showToast = (
+    message: string,
+    actionLabel?: string,
+    onAction?: () => void,
+    kind?: ToastData['kind']
+  ) => setToast({ id: Date.now(), message, actionLabel, onAction, kind });
   const closeToast = useCallback(() => setToast(null), []);
+  const openCart = useCallback(() => {
+    setIsCartOpen(true);
+    setToast((prev) => (prev?.kind === 'cart' ? null : prev));
+  }, []);
 
   const loadCatalog = useCallback(async () => {
     setIsLoading(true);
@@ -211,13 +219,14 @@ export default function App() {
     showToast(
       inCart >= maxQuantity(product) ? 'Masz już maksymalną ilość' : `Dodano: ${product.name}`,
       'Zobacz koszyk',
-      () => setIsCartOpen(true)
+      openCart,
+      'cart'
     );
   };
 
   const handleBuyNow = (product: Product, quantity = 1) => {
     handleAddToCart(product, quantity);
-    setIsCartOpen(true);
+    openCart();
   };
 
   const handleUpdateQuantity = (productId: string, nextQuantity: number) => {
@@ -239,23 +248,31 @@ export default function App() {
     if (index < 0) return;
     const removed = cartItems[index];
     setCartItems((prev) => prev.filter((item) => item.product.id !== productId));
-    showToast(`Usunięto: ${removed.product.name}`, 'Cofnij', () =>
-      setCartItems((prev) =>
-        prev.some((item) => item.product.id === productId)
-          ? prev
-          : [...prev.slice(0, index), removed, ...prev.slice(index)]
-      )
+    showToast(
+      `Usunięto: ${removed.product.name}`,
+      'Cofnij',
+      () =>
+        setCartItems((prev) =>
+          prev.some((item) => item.product.id === productId)
+            ? prev
+            : [...prev.slice(0, index), removed, ...prev.slice(index)]
+        ),
+      'undo'
     );
   };
 
   const handleClearCart = () => {
     const removed = cartItems;
     setCartItems([]);
-    showToast('Wyczyszczono koszyk', 'Cofnij', () =>
-      setCartItems((prev) => [
-        ...removed,
-        ...prev.filter((item) => !removed.some((r) => r.product.id === item.product.id)),
-      ])
+    showToast(
+      'Wyczyszczono koszyk',
+      'Cofnij',
+      () =>
+        setCartItems((prev) => [
+          ...removed,
+          ...prev.filter((item) => !removed.some((r) => r.product.id === item.product.id)),
+        ]),
+      'undo'
     );
   };
 
@@ -334,7 +351,7 @@ export default function App() {
         activeCategory={activeCategory}
         isCatalogActive={activeView === 'catalog'}
         onSelectCategory={handleSelectCategory}
-        onOpenCart={() => setIsCartOpen(true)}
+        onOpenCart={openCart}
         userEmail={session?.user.email ?? null}
         onOpenAuth={() => setIsAuthOpen(true)}
         onSignOut={handleSignOut}
@@ -369,7 +386,7 @@ export default function App() {
             onBack={goToCatalog}
             onAddToCart={handleAddWithToast}
             onBuyNow={handleBuyNow}
-            onOpenCart={() => setIsCartOpen(true)}
+            onOpenCart={openCart}
             onSelectProduct={handleSelectProduct}
           />
         ) : (
