@@ -54,14 +54,45 @@ Na czas testów można wyłączyć potwierdzanie e-maila: Authentication > Sign 
 - Przeglądarka nie ma prawa zapisu do tabel. Ceny, sumy i właściciela zamówienia ustala baza.
 - `place_order` działa w jednej transakcji: błąd nie zostawia częściowego zamówienia.
 
+## Ścieżka zakupu
+
+Katalog, szczegóły i koszyk są dostępne bez konta. Logowanie jest potrzebne dopiero przy potwierdzeniu zakupu (zapis zamówienia wymaga sesji) i przy historii zamówień.
+
+```mermaid
+flowchart LR
+    K[Katalog] --> S[Szczegóły produktu]
+    S --> C[Koszyk]
+    K --> C
+    C --> Q{Zalogowany?}
+    Q -- nie --> L[Logowanie / rejestracja]
+    L --> C
+    Q -- tak --> P["Potwierdzenie symulacji<br/>(funkcja place_order w bazie)"]
+    P -- zapis udany --> OK[Ekran potwierdzenia]
+    P -- błąd --> E[Komunikat, koszyk zostaje]
+    E --> C
+    OK --> H["Historia: „Zamówienia”"]
+```
+
+## Dostęp testowy
+
+Sposób dostępu ustalamy z prowadzącym. Domyślnie każdy może założyć konto: „Zaloguj” > „Nie masz konta? Zarejestruj się” (dowolny e-mail i testowe hasło, którego nie używasz nigdzie indziej). Do pokazania testu z drugiego konta potrzebne są dwa konta.
+
 ## Scenariusz demo
 
+Typowa ścieżka:
+
 1. Otwórz sklep, przefiltruj katalog i wejdź w szczegóły produktu.
-2. Dodaj produkt do koszyka, wybierz wariant dostępu.
-3. Zarejestruj się lub zaloguj (przycisk w koszyku albo w nagłówku).
-4. Potwierdź symulację zakupu - numer zamówienia i klucz pochodzą z bazy.
-5. Otwórz „Zamówienia” w nagłówku.
-6. Wyloguj się, zaloguj na drugie konto - historia pierwszego nie jest widoczna.
+2. Dodaj produkt za 10 zł, zwiększ ilość do 2 - suma to 20 zł. Usuń produkt - przycisk potwierdzenia znika.
+3. Dodaj produkty ponownie i wybierz wariant dostępu.
+4. Zarejestruj się lub zaloguj (przycisk w koszyku albo w nagłówku).
+5. Potwierdź symulację zakupu - numer zamówienia i klucz pochodzą z bazy.
+6. Odśwież stronę (F5) i otwórz „Zamówienia” w nagłówku - zamówienie jest zapisane w bazie.
+
+Przypadki błędu:
+
+7. Błąd zapisu: w narzędziach przeglądarki (F12 > Network) zablokuj adres zawierający `rpc/place_order` (prawy przycisk > Block request URL) i potwierdź zakup. Pojawia się komunikat o błędzie, a koszyk zostaje. Po odblokowaniu zakup się udaje.
+8. Cudze zamówienie: wyloguj się i zaloguj na drugie konto - historia pierwszego nie jest widoczna. Próbę odczytu cudzego zamówienia po identyfikatorze pokazuje `node scripts/test-bezpieczenstwa.mjs` (sekcja „Testy”).
+9. Brak częściowego zamówienia po błędzie: `Supabase/03_test_transakcji.sql` w SQL Editor.
 
 ## Testy
 
