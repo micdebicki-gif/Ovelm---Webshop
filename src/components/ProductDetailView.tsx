@@ -85,7 +85,7 @@ export function ProductDetailView({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-violet-300">
                 <Layers className="w-4 h-4" aria-hidden="true" />
-                <span>Inspektor architektury systemu</span>
+                <span>Co jest w środku</span>
               </div>
 
               <div className="flex flex-wrap gap-1.5">
@@ -100,7 +100,7 @@ export function ProductDetailView({
                         : 'bg-white/5 text-zinc-400 hover:text-white hover:bg-white/10'
                     }`}
                   >
-                    0{index + 1}. Warstwa
+                    Część {index + 1}
                   </button>
                 ))}
               </div>
@@ -126,15 +126,15 @@ export function ProductDetailView({
 
           <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-white/10">
             <div className="py-2">
-              <dt className="text-xs uppercase tracking-wider text-zinc-500">Format</dt>
+              <dt className="text-xs uppercase tracking-wider text-zinc-400">Format</dt>
               <dd className="mt-1 text-sm font-medium text-white">{product.format}</dd>
             </div>
             <div className="py-2">
-              <dt className="text-xs uppercase tracking-wider text-zinc-500">Kompatybilność</dt>
+              <dt className="text-xs uppercase tracking-wider text-zinc-400">Kompatybilność</dt>
               <dd className="mt-1 text-sm font-medium text-white">{product.compatibility}</dd>
             </div>
             <div className="py-2">
-              <dt className="text-xs uppercase tracking-wider text-zinc-500">Aktualizacje</dt>
+              <dt className="text-xs uppercase tracking-wider text-zinc-400">Aktualizacje</dt>
               <dd className="mt-1 text-sm font-medium text-white">{product.updates}</dd>
             </div>
           </dl>
@@ -239,7 +239,7 @@ export function ProductDetailView({
       {/* Related Systems */}
       {relatedProducts.length > 0 && (
         <section className="pt-10 border-t border-white/10 space-y-6">
-          <h2 className="text-xl font-semibold text-white">Rozbuduj swój ekosystem</h2>
+          <h2 className="text-xl font-semibold text-white">Zobacz też</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {relatedProducts.map((item) => (
               <button

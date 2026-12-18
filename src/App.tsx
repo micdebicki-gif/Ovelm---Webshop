@@ -51,7 +51,6 @@ export default function App() {
   const [isAuthReady, setIsAuthReady] = useState<boolean>(false);
   const [isAuthOpen, setIsAuthOpen] = useState<boolean>(false);
 
-  const [exploredProductIds, setExploredProductIds] = useState<string[]>([]);
   const [confirmedOrder, setConfirmedOrder] = useState<SimulationOrder | null>(null);
 
   const [activeCategory, setActiveCategory] = useState<ProductCategory | 'Wszystkie'>('Wszystkie');
@@ -134,12 +133,6 @@ export default function App() {
     const guestOrders = route.view === 'orders' && isAuthReady && !userId;
     if (unknownProduct || guestOrders) navigate({ view: 'catalog' }, true);
   }, [route, isCartRestored, selectedProduct, isAuthReady, userId, navigate]);
-
-  const selectedId = selectedProduct?.id;
-  useEffect(() => {
-    if (!selectedId) return;
-    setExploredProductIds((prev) => (prev.includes(selectedId) ? prev : [...prev, selectedId]));
-  }, [selectedId]);
 
   const goToCatalog = () => {
     setConfirmedOrder(null);
@@ -359,6 +352,11 @@ export default function App() {
           <SimulationConfirmationView
             order={confirmedOrder}
             onReturnToCatalog={handleReturnFromConfirmation}
+            onShowOrders={() => {
+              setConfirmedOrder(null);
+              navigate({ view: 'orders' });
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
           />
         ) : activeView === 'detail' && selectedProduct ? (
           <ProductDetailView
@@ -384,8 +382,6 @@ export default function App() {
             activeCategory={activeCategory}
             searchQuery={searchQuery}
             sortBy={sortBy}
-            exploredCount={exploredProductIds.length}
-            cartCount={cartCount}
             onCategoryChange={setActiveCategory}
             onSearchChange={setSearchQuery}
             onSortChange={setSortBy}

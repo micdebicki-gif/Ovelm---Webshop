@@ -31,19 +31,8 @@ Po polsku, prosto, krok po kroku. Każda wiadomość kończy się sekcją „Co 
 
 Zrobione (grupa A, Pull Request 5): nagłówek mieści się na telefonie, „Przejdź do koszyka” nie dodaje produktu drugi raz („Kup teraz” gdy go nie ma w koszyku), pasek zakupu na dole strony produktu na telefonie, „Pakiet startowy” otwiera najtańszy produkt niezależnie od filtra.
 
-Zostało (każda grupa jako osobny Pull Request):
+Zrobione (grupa B, Pull Request 6): koszyk zapamiętany (`ovelm-cart`), adresy `?produkt=` i `?widok=zamowienia`, powiadomienia z „Cofnij”, animacja tylko przy pierwszej wizycie, okna z fokusem i Esc.
 
-**B. Wygoda zakupów**
-- 4. Koszyk zapamiętany w przeglądarce. Zapisywać tylko id produktu i ilość, cenę brać z bazy. Klucz z prefiksem (np. `ovelm-cart`), bo wszystkie strony `micdebicki-gif.github.io` dzielą pamięć przeglądarki. Czyścić koszyk przy wylogowaniu.
-- 5. Adresy stron (działający „Wstecz”, link do produktu). Przez parametr `?produkt=<slug>` i `history.pushState`, **nie przez `#`**: link potwierdzający konto z Supabase wraca z danymi logowania po `#`.
-- 6. Powiadomienie „Dodano” z przyciskiem „Zobacz koszyk” i „Cofnij” po usunięciu.
-- 7. Animacja powitalna tylko przy pierwszej wizycie (przycisk w stopce nadal ją odtwarza).
-- 8. Okna logowania i koszyka: fokus w oknie, blokada przewijania tła. Esc ma zamykać tylko okno na wierzchu (dziś przy logowaniu nad koszykiem zamyka oba).
-
-**C. Wygląd i język**
-- 9. Prostsze teksty (np. „Zobacz szczegóły” zamiast „Zbadaj”), bez „Porusz kursorem” na telefonie.
-- 10. Krótsza góra strony, produkty widoczne szybciej.
-- 11. Czytelniejszy drobny szary tekst (kontrast).
-- 12. Lepsze puste stany i ekran po zakupie (dwa przyciski robią tam dziś to samo).
+Zrobione (grupa C, gałąź `feature/ux-grupa-c`): prostsze teksty, krótsza góra strony, jaśniejszy szary tekst, lepsze puste stany i ekran po zakupie.
 
 Na później, przy prawdziwym sklepie: płatności, regulamin, polityka prywatności, zwroty, reset hasła.

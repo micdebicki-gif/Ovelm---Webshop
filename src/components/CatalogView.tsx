@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Compass, Search, SlidersHorizontal } from 'lucide-react';
+import { ArrowRight, Check, Search, SlidersHorizontal } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useState } from 'react';
 import { formatPricePLN } from '../services/catalogService';
@@ -17,8 +17,6 @@ interface CatalogViewProps {
   activeCategory: ProductCategory | 'Wszystkie';
   searchQuery: string;
   sortBy: SortOption;
-  exploredCount: number;
-  cartCount: number;
   onCategoryChange: (category: ProductCategory | 'Wszystkie') => void;
   onSearchChange: (value: string) => void;
   onSortChange: (sort: SortOption) => void;
@@ -34,32 +32,6 @@ const CATEGORIES: Array<ProductCategory | 'Wszystkie'> = [
   'Agenci AI',
 ];
 
-const QUEST_PATHS: Array<{
-  step: string;
-  title: string;
-  subtitle: string;
-  category: ProductCategory;
-}> = [
-  {
-    step: '01',
-    title: 'Uporządkuj Notion',
-    subtitle: 'Ikony startowe (10 zł) i system CRM dla projektów.',
-    category: 'Notion',
-  },
-  {
-    step: '02',
-    title: 'Zbuduj Second Brain',
-    subtitle: 'Architektura wiedzy PARA oraz sieć notatek Zettelkasten.',
-    category: 'Second Brain',
-  },
-  {
-    step: '03',
-    title: 'Deleguj Agentom AI',
-    subtitle: 'Autonomiczny research, synteza i automatyzacja operacji.',
-    category: 'Agenci AI',
-  },
-];
-
 export function CatalogView({
   products,
   starterProduct,
@@ -69,8 +41,6 @@ export function CatalogView({
   activeCategory,
   searchQuery,
   sortBy,
-  exploredCount,
-  cartCount,
   onCategoryChange,
   onSearchChange,
   onSortChange,
@@ -96,30 +66,15 @@ export function CatalogView({
     setHeroTilt({ x: px * 14, y: py * -14 });
   };
 
-  const handlePathSelect = (category: ProductCategory) => {
-    onCategoryChange(category);
-    const el = document.getElementById('katalog-systemow');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
-  const journeyStage =
-    cartCount > 0 ? 3 : exploredCount > 0 ? 2 : 1;
-
   return (
     <div className="obsidian-hero-glow">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16 space-y-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10 lg:py-16 space-y-10 lg:space-y-16">
         {/* Metalab-inspired Split Editorial Hero */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-          <div className="lg:col-span-7 flex flex-col justify-between space-y-8">
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-stretch">
+          <div className="lg:col-span-7 flex flex-col justify-between space-y-6 md:space-y-8">
             <div className="space-y-5">
-              <p className="text-xs font-mono uppercase tracking-[0.2em] text-violet-300">
-                Obsidian Glow · Kolekcja Cyfrowa
-              </p>
-
               <h1
-                className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-white leading-[1.05]"
+                className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-white leading-[1.05]"
                 style={{ textWrap: 'balance' }}
               >
                 Projektujemy systemy, które zamieniają chaos w klarowność
@@ -138,7 +93,7 @@ export function CatalogView({
                 }
                 className="inline-flex items-center gap-2.5 px-6 py-3.5 text-sm font-medium text-white bg-[#3A0CA3] hover:bg-[#4C1D95] rounded-lg shadow-[0_0_32px_rgba(58,12,163,0.55)] transition-all duration-150 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
               >
-                <span>Rozpocznij eksplorację</span>
+                <span>Zobacz produkty</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
 
@@ -162,7 +117,7 @@ export function CatalogView({
           <div
             onMouseMove={handleHeroMove}
             onMouseLeave={() => setHeroTilt({ x: 0, y: 0 })}
-            className="lg:col-span-5 min-h-[300px] lg:min-h-[380px] rounded-2xl border border-white/10 obsidian-gradient-surface relative overflow-hidden flex items-center justify-center p-8 cursor-crosshair"
+            className="hidden md:flex lg:col-span-5 min-h-[300px] lg:min-h-[380px] rounded-2xl border border-white/10 obsidian-gradient-surface relative overflow-hidden items-center justify-center p-8 cursor-crosshair"
           >
             <div
               className="absolute inset-0 opacity-20 pointer-events-none"
@@ -214,80 +169,21 @@ export function CatalogView({
               </svg>
             </motion.div>
 
-            <div className="absolute bottom-4 left-5 right-5 flex items-center justify-between text-xs text-zinc-400 font-mono">
-              <span>Interaktywna bryła</span>
-              <span>Porusz kursorem</span>
-            </div>
-          </div>
-        </section>
-
-        {/* Interactive Quest Paths Strip (Full-Width Row Below Hero) */}
-        <section aria-label="Wybierz ścieżkę przygody" className="space-y-4">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-400">
-              <Compass className="w-4 h-4 text-violet-400" aria-hidden="true" />
-              <span>Wybierz ścieżkę wdrożenia</span>
-            </div>
-            <span className="text-xs text-zinc-500 hidden sm:inline">
-              Kliknij etap, aby przefiltrować systemy
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {QUEST_PATHS.map((path) => {
-              const isSelected = activeCategory === path.category;
-              return (
-                <button
-                  key={path.step}
-                  type="button"
-                  onClick={() => handlePathSelect(path.category)}
-                  className={`text-left p-5 rounded-xl border transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${
-                    isSelected
-                      ? 'bg-[#3A0CA3]/25 border-[#5B21B6] shadow-[0_0_24px_rgba(58,12,163,0.3)]'
-                      : 'bg-[#0D0D12] border-white/10 hover:border-white/25 hover:bg-[#13131B]'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="text-xs font-mono text-violet-300">{path.step}. Ścieżka</span>
-                    <ArrowRight
-                      className={`w-4 h-4 transition-transform ${
-                        isSelected ? 'text-white translate-x-0.5' : 'text-zinc-500'
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <h2 className="text-base font-semibold text-white">{path.title}</h2>
-                  <p className="mt-1 text-sm text-zinc-400 leading-relaxed">{path.subtitle}</p>
-                </button>
-              );
-            })}
           </div>
         </section>
 
         {/* Catalog Anchor + Subtle Journey Progress */}
         <section id="katalog-systemow" className="space-y-6 pt-4 border-t border-white/10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="flex flex-col">
             <div>
               <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
-                01. Katalog systemów cyfrowych
+                Katalog
               </h2>
               <p className="mt-1 text-sm text-zinc-400">
-                Zbadaj architekturę każdego produktu przed dodaniem do koszyka.
+                Zajrzyj do szczegółów, zanim dodasz produkt do koszyka.
               </p>
             </div>
 
-            {/* Clean unboxed Journey Progress indicator */}
-            <div className="flex items-center gap-3 text-xs text-zinc-400 font-mono tabular-nums">
-              <span className={journeyStage >= 1 ? 'text-white' : ''}>1. Odkrycie</span>
-              <span aria-hidden="true">/</span>
-              <span className={journeyStage >= 2 ? 'text-violet-300 font-medium' : ''}>
-                2. Inspekcja ({exploredCount})
-              </span>
-              <span aria-hidden="true">/</span>
-              <span className={journeyStage >= 3 ? 'text-violet-300 font-medium' : ''}>
-                3. Koszyk ({cartCount})
-              </span>
-            </div>
           </div>
 
           {/* Filter, Search & Sort Controls */}
@@ -315,7 +211,7 @@ export function CatalogView({
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               <div className="relative">
                 <Search
-                  className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -324,13 +220,13 @@ export function CatalogView({
                   onChange={(e) => onSearchChange(e.target.value)}
                   placeholder="Szukaj szablonu lub agenta..."
                   aria-label="Szukaj produktu"
-                  className="w-full sm:w-64 pl-9 pr-3 py-2 text-sm bg-[#0D0D12] border border-white/10 rounded-lg text-white placeholder:text-zinc-500 focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500"
+                  className="w-full sm:w-64 pl-9 pr-3 py-2 text-sm bg-[#0D0D12] border border-white/10 rounded-lg text-white placeholder:text-zinc-400 focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500"
                 />
               </div>
 
               <div className="relative flex items-center">
                 <SlidersHorizontal
-                  className="w-4 h-4 text-zinc-500 absolute left-3 pointer-events-none"
+                  className="w-4 h-4 text-zinc-400 absolute left-3 pointer-events-none"
                   aria-hidden="true"
                 />
                 <select
@@ -385,7 +281,9 @@ export function CatalogView({
           ) : products.length === 0 ? (
             <div className="bg-[#0D0D12] border border-white/10 rounded-xl p-12 text-center space-y-4">
               <p className="text-lg font-medium text-white">
-                Brak produktów pasujących do kryteriów
+                {searchQuery.trim()
+                  ? `Brak wyników dla „${searchQuery.trim()}”`
+                  : 'Brak produktów w tej kategorii'}
               </p>
               <p className="text-sm text-zinc-400">
                 Zmień frazę wyszukiwania lub przywróć wszystkie kategorie ({totalCount} systemów w katalogu).
@@ -460,7 +358,7 @@ export function CatalogView({
                             onClick={() => onSelectProduct(product)}
                             className="px-3 py-2 text-xs font-medium text-zinc-200 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
                           >
-                            Zbadaj
+                            Szczegóły
                           </button>
                           <button
                             type="button"

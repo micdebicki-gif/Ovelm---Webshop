@@ -198,7 +198,7 @@ export function CartDrawer({
                           type="button"
                           onClick={() => onRemoveItem(product.id)}
                           aria-label={`Usuń ${product.name} z koszyka`}
-                          className="p-1.5 text-zinc-500 hover:text-red-400 hover:bg-red-500/10 rounded-md transition-colors shrink-0"
+                          className="p-1.5 text-zinc-400 hover:text-red-400 hover:bg-red-500/10 rounded-md transition-colors shrink-0"
                         >
                           <Trash2 className="w-4 h-4" aria-hidden="true" />
                         </button>
@@ -321,7 +321,7 @@ export function CartDrawer({
                       value={note}
                       onChange={(e) => setNote(e.target.value)}
                       placeholder="Np. preferowany termin sesji wdrożeniowej"
-                      className="w-full px-3 py-2 text-sm bg-[#050505] border border-white/15 rounded-lg text-white placeholder:text-zinc-500 focus:outline-none focus:border-violet-500"
+                      className="w-full px-3 py-2 text-sm bg-[#050505] border border-white/15 rounded-lg text-white placeholder:text-zinc-400 focus:outline-none focus:border-violet-500"
                     />
                   </div>
                 </div>
