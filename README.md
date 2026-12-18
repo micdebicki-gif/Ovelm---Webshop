@@ -100,6 +100,24 @@ Przypadki błędu:
 - To samo bez haseł: `Supabase/04_test_rls.sql` w SQL Editor.
 - Cofnięcie transakcji po błędzie w trakcie zapisu: `Supabase/03_test_transakcji.sql` w SQL Editor.
 
+## Wyniki testów
+
+`node scripts/test-bezpieczenstwa.mjs`, 2026-12-18, dwa konta testowe, baza Supabase projektu. Wszystkie 9 sprawdzeń zaliczone:
+
+| Sprawdzenie | Wynik |
+|---|---|
+| Niezalogowany nie odczyta zamówień | OK |
+| Niezalogowany nie złoży zamówienia | OK |
+| Właściciel widzi swoje zamówienie | OK |
+| Drugi użytkownik nie odczyta zamówienia po identyfikatorze | OK |
+| Drugi użytkownik nie odczyta pozycji zamówienia | OK |
+| Bezpośrednia zmiana zamówienia jest zablokowana | OK |
+| Wymuszony błąd (nieistniejący produkt) odrzuca zamówienie | OK |
+| Po błędzie nie przybyło zamówień | OK |
+| Po błędzie nie przybyło pozycji | OK |
+
+Testy SQL (`Supabase/03_test_transakcji.sql`, `Supabase/04_test_rls.sql`): wynik zostanie dopisany po uruchomieniu.
+
 ## Materiały z wcześniejszego etapu (ćwiczenie)
 
 - `Dane/katalog.csv`, `waliduj-katalog.ps1`, `generuj-seed.ps1`, `Dane/seed-cwiczenie.sql`. Sklep z nich nie korzysta.
