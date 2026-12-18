@@ -1,4 +1,4 @@
-import { ArrowLeft, CheckCircle2, KeyRound, RotateCcw } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, KeyRound, Receipt } from 'lucide-react';
 import { formatPricePLN } from '../services/catalogService';
 import { SimulationOrder } from '../types/shop';
 import { DigitalArtwork } from './DigitalArtwork';
@@ -6,11 +6,13 @@ import { DigitalArtwork } from './DigitalArtwork';
 interface SimulationConfirmationViewProps {
   order: SimulationOrder;
   onReturnToCatalog: () => void;
+  onShowOrders: () => void;
 }
 
 export function SimulationConfirmationView({
   order,
   onReturnToCatalog,
+  onShowOrders,
 }: SimulationConfirmationViewProps) {
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16">
@@ -53,21 +55,21 @@ export function SimulationConfirmationView({
         {/* Order Metadata Grid */}
         <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pb-6 border-b border-white/10 text-sm">
           <div>
-            <dt className="text-xs uppercase tracking-wider text-zinc-500">Numer symulacji</dt>
+            <dt className="text-xs uppercase tracking-wider text-zinc-400">Numer symulacji</dt>
             <dd className="mt-1 font-mono font-medium text-white tabular-nums">
               {order.orderNumber}
             </dd>
           </div>
           <div>
-            <dt className="text-xs uppercase tracking-wider text-zinc-500">Data utworzenia</dt>
+            <dt className="text-xs uppercase tracking-wider text-zinc-400">Data utworzenia</dt>
             <dd className="mt-1 text-zinc-200 tabular-nums">{order.createdAt}</dd>
           </div>
           <div>
-            <dt className="text-xs uppercase tracking-wider text-zinc-500">Adres dostępu</dt>
+            <dt className="text-xs uppercase tracking-wider text-zinc-400">Adres dostępu</dt>
             <dd className="mt-1 text-zinc-200 truncate">{order.customerEmail}</dd>
           </div>
           <div>
-            <dt className="text-xs uppercase tracking-wider text-zinc-500">Wariant</dt>
+            <dt className="text-xs uppercase tracking-wider text-zinc-400">Wariant</dt>
             <dd className="mt-1 text-zinc-200">{order.shippingMethod.label}</dd>
           </div>
         </dl>
@@ -125,19 +127,19 @@ export function SimulationConfirmationView({
         <div className="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <button
             type="button"
-            onClick={onReturnToCatalog}
+            onClick={onShowOrders}
             className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium text-white bg-[#3A0CA3] hover:bg-[#4C1D95] rounded-lg transition-colors whitespace-nowrap"
           >
-            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            <span>Wróć do katalogu</span>
+            <Receipt className="w-4 h-4" aria-hidden="true" />
+            <span>Zobacz moje zamówienia</span>
           </button>
           <button
             type="button"
             onClick={onReturnToCatalog}
             className="inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-medium text-zinc-200 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-colors whitespace-nowrap"
           >
-            <RotateCcw className="w-4 h-4" aria-hidden="true" />
-            <span>Nowa symulacja</span>
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            <span>Wróć do katalogu</span>
           </button>
         </div>
       </div>

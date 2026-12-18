@@ -57,7 +57,16 @@ export function OrderHistoryView({ onReturnToCatalog }: OrderHistoryViewProps) {
       ) : orders === null ? (
         <p className="text-sm text-zinc-400">Wczytywanie zamówień…</p>
       ) : orders.length === 0 ? (
-        <p className="text-sm text-zinc-400">Nie masz jeszcze żadnych zamówień.</p>
+        <div className="bg-[#0D0D12] border border-white/10 rounded-xl p-8 text-center space-y-4">
+          <p className="text-sm text-zinc-400">Nie masz jeszcze żadnych zamówień.</p>
+          <button
+            type="button"
+            onClick={onReturnToCatalog}
+            className="px-4 py-2 text-sm font-medium text-white bg-[#3A0CA3] hover:bg-[#4C1D95] rounded-lg"
+          >
+            Zobacz produkty
+          </button>
+        </div>
       ) : (
         <ul className="space-y-4">
           {orders.map((order) => (
