@@ -295,6 +295,8 @@ export default function App() {
     setCartItems([]);
     setToast(null);
     setIsCartOpen(false);
+    // Potwierdzenie dostaje własny krok historii (ten sam adres), żeby „Wstecz” nie wychodziło ze sklepu.
+    window.history.pushState(null, '', window.location.pathname);
     navigate({ view: 'catalog' });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
